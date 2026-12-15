@@ -48,6 +48,20 @@ namespace RIMAPI.Helpers
                     Y = pawn.Position.y,
                     Z = pawn.Position.z,
                 },
+                Faction = pawn.Faction?.def?.defName,
+                IsColonist = pawn.IsColonist,
+                IsAnimal = pawn.RaceProps?.Animal ?? false,
+                IsHostile = Faction.OfPlayer != null && pawn.HostileTo(Faction.OfPlayer),
+                IsDowned = pawn.Downed,
+                Prisoner = pawn.IsPrisonerOfColony && pawn.guest != null
+                    ? new PawnPrisonerDto
+                    {
+                        Resistance = pawn.guest.Resistance,
+                        Will = pawn.guest.will,
+                        Recruitable = pawn.guest.Recruitable,
+                        InteractionMode = pawn.guest.ExclusiveInteractionMode?.defName,
+                    }
+                    : null,
             };
         }
 

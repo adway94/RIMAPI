@@ -6,6 +6,7 @@
 - **Bed Settings:** `POST /api/v1/things/bed` sets who a bed is for (`Colonist`, `Prisoner`, `Slave`) and whether it is medical, through the game's own setters.
 - **Letters:** `GET /api/v1/letters` lists the letters on screen and `POST /api/v1/letters/dismiss` dismisses them by id or age, as a right click does. Letters waiting for a choice are kept. Letters about a quest say its id and state, so the ones whose quest ended can be cleared.
 - **Tame and Slaughter Orders:** `POST /api/v1/order/designate/area` accepts `tame` and `slaughter`, checked by the game's own designators. When no animal could be marked the result is partial, with the game's reason for each.
+- **Who a Pawn Is:** pawn lists (`map/pawns`, colonists) say each pawn's `faction`, `is_colonist`, `is_animal`, `is_hostile` and `is_downed`, and for prisoners of the colony their `resistance`, `will`, `recruitable` and `interaction_mode`.
 
 ### Fixed
 - **Blueprint Placement:** `POST /api/v1/builder/blueprint` checks each blueprint with `GenConstruct.CanPlaceBlueprintAt`, as the build menu does. Refused ones are skipped and named with the game's reason; 409 / `placement_refused` when all are refused. Before, a bed placed on a wall replaced the wall.

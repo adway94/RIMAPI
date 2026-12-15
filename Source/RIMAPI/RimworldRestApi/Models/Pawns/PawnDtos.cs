@@ -10,6 +10,26 @@ namespace RIMAPI.Models
         public float Mood { get; set; }
         public float Hunger { get; set; }
         public PositionDto Position { get; set; }
+        /// <summary>The pawn's faction def name, or null for none (wild animals).</summary>
+        public string Faction { get; set; }
+        public bool IsColonist { get; set; }
+        public bool IsAnimal { get; set; }
+        /// <summary>Hostile to the player's faction (raiders, manhunters, mechanoids...).</summary>
+        public bool IsHostile { get; set; }
+        /// <summary>On the ground: incapacitated or crawling.</summary>
+        public bool IsDowned { get; set; }
+        /// <summary>Only for prisoners of the colony.</summary>
+        public PawnPrisonerDto Prisoner { get; set; }
+    }
+
+    public class PawnPrisonerDto
+    {
+        public float Resistance { get; set; }
+        public float Will { get; set; }
+        /// <summary>False for prisoners who will never join (loyal to their faction).</summary>
+        public bool Recruitable { get; set; }
+        /// <summary>What the wardens do: a PrisonerInteractionModeDef name.</summary>
+        public string InteractionMode { get; set; }
     }
 
     public class PawnDetailedDto
