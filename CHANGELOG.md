@@ -9,7 +9,7 @@
 - **Who a Pawn Is:** pawn lists (`map/pawns`, colonists) say each pawn's `faction`, `is_colonist`, `is_animal`, `is_hostile` and `is_downed`, and for prisoners of the colony their `resistance`, `will`, `recruitable` and `interaction_mode`.
 - **Threat:** `GET /api/v1/map/threat` gives the points a raid would have now, as the storyteller counts them, and the map's wealth in its parts.
 - **Climate:** `GET /api/v1/map/climate` gives today's date and outdoor temperature, and the year in twelfths with their average temperature and whether crops grow, as the game's growing period counts it.
-- **Planned builds:** `GET /api/v1/map/blueprints` lists the colony's blueprints and frames: what each builds, its material, stage, work left and the materials still to bring, as the game counts them.
+- **Planned builds:** `GET /api/v1/map/blueprints` lists the colony's blueprints and frames: what each builds, its material, stage, work left and the materials still to bring, as the game counts them. `POST /api/v1/map/blueprints/cancel` cancels them by id, as the game's cancel button does.
 - **Rescue:** `POST /api/v1/pawn/rescue` carries one of ours who is down to a bed, as the player's rescue order does: the same checks, and the game chooses the bed. 409 / `no_bed` or `no_medical_care` with the game's reason.
 - **Capture:** `POST /api/v1/pawn/capture` takes a downed pawn prisoner as the player's order does: the same checks, and the game chooses the prison bed. 409 / `no_prisoner_bed` with the game's reason when there is none.
 

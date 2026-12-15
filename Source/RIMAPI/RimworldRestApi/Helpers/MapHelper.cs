@@ -230,6 +230,33 @@ namespace RIMAPI.Helpers
             }
         }
 
+        /// <summary>Cancels plans as the game's cancel button does; returns the ids cancelled and a warning for each other.</summary>
+        public static List<int> CancelBlueprints(int mapId, IEnumerable<int> ids, List<string> warnings)
+        {
+            var cancelled = new List<int>();
+            Map map = GetMapByID(mapId);
+            if (map == null)
+            {
+                warnings.Add($"Map not found: {mapId}");
+                return cancelled;
+            }
+            var plans = map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint)
+                .Concat(map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame))
+                .Where(t => t.Faction == Faction.OfPlayer)
+                .ToDictionary(t => t.thingIDNumber);
+            foreach (int id in ids.Distinct())
+            {
+                if (!plans.TryGetValue(id, out Thing t) || t.Destroyed)
+                {
+                    warnings.Add($"No blueprint or frame of the colony with id {id}");
+                    continue;
+                }
+                t.Destroy(DestroyMode.Cancel); // what Designator_Cancel does: a frame gives back what was delivered
+                cancelled.Add(id);
+            }
+            return cancelled;
+        }
+
         public static ThreatDto GetMapThreat(int mapId)
         {
             Map map = GetMapByID(mapId);

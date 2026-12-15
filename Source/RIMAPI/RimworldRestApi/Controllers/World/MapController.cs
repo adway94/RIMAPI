@@ -185,6 +185,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/map/blueprints/cancel")]
+        [EndpointMetadata("Cancel blueprints or frames by id, as the game's cancel button does; a frame gives back what was delivered")]
+        public async Task CancelBlueprints(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<CancelBlueprintsRequestDto>();
+            var result = _mapService.CancelBlueprints(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Get("/api/v1/map/blueprints")]
         [EndpointMetadata("What the colony has planned and not finished: blueprints and frames, with the materials still to bring")]
         public async Task GetMapBlueprints(RimApiContext context)

@@ -868,6 +868,43 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/blueprints/cancel:
+  desc: |-
+    Cancel the colony's blueprints or frames by id, as listed by `map/blueprints`, as the game's cancel button does:
+    a frame gives back what was delivered. Ids that are not a plan of the colony come back as warnings; 404 when
+    none was cancelled, 400 without ids.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/map/blueprints/cancel' \
+    --header 'content-type: application/json' \
+    --data '{
+        "map_id": 0,
+        "ids": [50927, 51664]
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "map_id": 0,
+        "ids": [50927, 51664]
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"cancelled": [50927, 51664]},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T23:30:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: CancelBlueprints
 /api/v1/map/blueprints:
   desc: |-
     What the colony has planned and not finished: its blueprints and frames. `builds` is what will stand there,

@@ -20,6 +20,18 @@ namespace RIMAPI.Models
         public List<MaterialNeededDto> MaterialsNeeded { get; set; }
     }
 
+    public class CancelBlueprintsRequestDto
+    {
+        public int MapId { get; set; }
+        /// <summary>The ids of blueprints or frames to cancel, as map/blueprints lists them.</summary>
+        public List<int> Ids { get; set; }
+    }
+
+    public class CancelBlueprintsResultDto
+    {
+        public List<int> Cancelled { get; set; }
+    }
+
     public class MaterialNeededDto
     {
         public string DefName { get; set; }

@@ -64,6 +64,22 @@ namespace RIMAPI.Services
             return ApiResult<List<AnimalDto>>.Ok(result);
         }
 
+        public ApiResult<CancelBlueprintsResultDto> CancelBlueprints(CancelBlueprintsRequestDto request)
+        {
+            if (request?.Ids == null || request.Ids.Count == 0)
+            {
+                return ApiResult<CancelBlueprintsResultDto>.ValidationFail("ids is required: the blueprints or frames to cancel");
+            }
+            var warnings = new List<string>();
+            var cancelled = MapHelper.CancelBlueprints(request.MapId, request.Ids, warnings);
+            if (cancelled.Count == 0)
+            {
+                return ApiResult<CancelBlueprintsResultDto>.NotFound(string.Join("; ", warnings));
+            }
+            var data = new CancelBlueprintsResultDto { Cancelled = cancelled };
+            return warnings.Count > 0 ? ApiResult<CancelBlueprintsResultDto>.Partial(data, warnings) : ApiResult<CancelBlueprintsResultDto>.Ok(data);
+        }
+
         public ApiResult<ThreatDto> GetMapThreat(int mapId)
         {
             var result = MapHelper.GetMapThreat(mapId);

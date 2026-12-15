@@ -852,6 +852,43 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/blueprints/cancel:
+  desc: |-
+    Отменяет чертежи или каркасы колонии по id (из `map/blueprints`), как кнопка отмены в игре: каркас возвращает
+    доставленные материалы. Id, которые не являются планом колонии, возвращаются как предупреждения; 404, если
+    ничего не отменено, 400 без ids.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/map/blueprints/cancel' \
+    --header 'content-type: application/json' \
+    --data '{
+        "map_id": 0,
+        "ids": [50927, 51664]
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "map_id": 0,
+        "ids": [50927, 51664]
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"cancelled": [50927, 51664]},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T23:30:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: CancelBlueprints
 /api/v1/map/blueprints:
   desc: |-
     Что колония запланировала и не достроила: чертежи и каркасы. `builds` — что будет построено, `stuff` —
