@@ -246,7 +246,37 @@ namespace RIMAPI.Models
         public string JobDef { get; set; }
         public int? TargetThingId { get; set; }
         public PositionDto TargetPosition { get; set; }
+        /// <summary>Second target (TargetB), for jobs such as GiveToPawn: a thing or pawn id, or a cell.</summary>
+        public int? TargetBThingId { get; set; }
+        public PositionDto TargetBPosition { get; set; }
+        /// <summary>How many to carry or use, for jobs that read Job.count (GiveToPawn, TakeInventory...).</summary>
+        public int? Count { get; set; }
         public bool Queue { get; set; } = false;
+    }
+
+    public class GiveItemsRequestDto
+    {
+        /// <summary>The colonist who carries the items.</summary>
+        public int PawnId { get; set; }
+        /// <summary>The pawn asking for items: a beggar, a pilgrim... waiting for them, as the game's quests set it.</summary>
+        public int ReceiverPawnId { get; set; }
+        /// <summary>A stack of what is asked. The colonist takes the closest one of that kind, and as many as are still missing.</summary>
+        public int ThingId { get; set; }
+    }
+
+    public class GiveItemsResultDto
+    {
+        /// <summary>How many the receiver was still waiting for when the job was given.</summary>
+        public int CountWaiting { get; set; }
+    }
+
+    public class PrisonerInteractionRequestDto
+    {
+        public int PawnId { get; set; }
+        /// <summary>A PrisonerInteractionModeDef name, such as AttemptRecruit, ReduceResistance, Release or Execution.</summary>
+        public string Mode { get; set; }
+        /// <summary>For modes that are toggled alongside the main one (non-exclusive): on or off. Default on.</summary>
+        public bool Enabled { get; set; } = true;
     }
 
     public class MedicalTendRequestDto

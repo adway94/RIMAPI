@@ -24,11 +24,14 @@ desc: |-
         game (including those added by mods) by making a `GET` request to the `/api/v1/def/all` 
         endpoint and inspecting the `job_defs` array.
 
-    !!! note "Current Job Limitations"
+    !!! note "Targets and count"
 
         Under the hood, RimWorld jobs can require up to three targets (`targetA`, `targetB`, `targetC`).
-        Currently, this endpoint only supports single-target jobs (mapping to `targetA`).
-        Jobs requiring multiple targets (e.g., hauling an item *to* a specific stockpile) are not yet supported.
+        `target_thing_id` / `target_position` map to `targetA`, and `target_b_thing_id` /
+        `target_b_position` map to `targetB` (a thing, a pawn or a cell). `count` sets `Job.count` for jobs
+        that read it, and must be greater than zero. `targetC` is not supported.
+        Some jobs need more than their targets: handing items to a beggar also needs the requester's lord,
+        so use `POST /api/v1/pawn/give-items` for that.
         *(Tip: Look at the `Verse.JobMaker` class in the RimWorld source code to see the various 
         `MakeJob` overloads and how jobs are constructed and pooled internally).*
         
@@ -66,6 +69,9 @@ desc: |-
         "job_def": "Mine",
         "target_thing_id": 456,
         "target_position": {"x": 10, "y": 0, "z": 15},
+        "target_b_thing_id": 789,
+        "target_b_position": {"x": 12, "y": 0, "z": 15},
+        "count": 10,
         "queue": false
     }
     ```
@@ -149,3 +155,98 @@ desc: |-
     ```
   method: POST
   csharp_method: AssignBedRest
+
+/api/v1/pawn/give-items:
+  desc: |-
+    Have a colonist carry items to a pawn who is asking for them, such as the beggars or pilgrims of a quest.
+    It creates the same job as the player's right click on the receiver: the colonist takes the closest
+    stack of the kind of `thing_id`, carries as many as are still missing and hands them over, and the
+    quest receives its `ReceivedItems` signal. The stock goes down by what was given.
+
+    `count_waiting` is how many the receiver was still waiting for. The request fails with 400 when the
+    receiver is not waiting for items (for example, still walking in, or already served).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/give-items' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 215,
+        "receiver_pawn_id": 43151,
+        "thing_id": 3861
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 215,
+        "receiver_pawn_id": 43151,
+        "thing_id": 3861
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"count_waiting": 1},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+
+    **Response (the receiver is not asking for anything right now, HTTP 400):**
+    ```json
+    {
+        "success": false,
+        "error_code": "validation_error",
+        "errors": ["Request validation failed: Pothier is not waiting for items"],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: GiveItems
+
+/api/v1/pawn/prisoner/interaction:
+  desc: |-
+    Set what the wardens do with a prisoner, as the prisoner tab does: `MaintainOnly`, `AttemptRecruit`,
+    `ReduceResistance`, `Release`, `Execution`, and those of the DLCs (`Enslave`, `Convert`, `Bloodfeed`...).
+    An unknown mode returns 400 with the list of the modes of the loaded game. Modes that the game toggles
+    alongside the main one (non-exclusive) are switched on or off with `enabled`.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/prisoner/interaction' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 33461,
+        "mode": "AttemptRecruit",
+        "enabled": true
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 33461,
+        "mode": "AttemptRecruit",
+        "enabled": true
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: SetPrisonerInteraction

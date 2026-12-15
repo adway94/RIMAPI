@@ -53,7 +53,17 @@ namespace RIMAPI.Helpers
 
         public static bool AssignJob(Pawn pawn, JobDef jobDef, LocalTargetInfo target, bool requestQueueing = false)
         {
-            Job job = JobMaker.MakeJob(jobDef, target);
+            return AssignJob(pawn, jobDef, target, LocalTargetInfo.Invalid, null, requestQueueing);
+        }
+
+        public static bool AssignJob(Pawn pawn, JobDef jobDef, LocalTargetInfo target, LocalTargetInfo targetB, int? count,
+            bool requestQueueing = false)
+        {
+            Job job = JobMaker.MakeJob(jobDef, target, targetB);
+            if (count.HasValue)
+            {
+                job.count = count.Value;
+            }
             return pawn.jobs.TryTakeOrderedJob(job, requestQueueing: requestQueueing);
         }
 

@@ -5,6 +5,8 @@ using RIMAPI.Helpers;
 using RIMAPI.Models;
 using RimWorld;
 using Verse;
+using Verse.AI;
+using Verse.AI.Group;
 
 namespace RIMAPI.Services
 {
@@ -28,33 +30,140 @@ namespace RIMAPI.Services
                     return ApiResult.NotFound($"JobDef not found: {request.JobDef}");
                 }
 
-                LocalTargetInfo target = LocalTargetInfo.Invalid;
-
-                if (request.TargetThingId.HasValue)
+                if (request.Count.HasValue && request.Count.Value <= 0)
                 {
-                    Thing thing = null;
-                    foreach (Map map in Find.Maps)
-                    {
-                        thing = map.listerThings.AllThings
-                            .FirstOrDefault(t => t.thingIDNumber == request.TargetThingId.Value);
-                        if (thing != null) break;
-                    }
-                    if (thing == null)
-                    {
-                        return ApiResult.NotFound($"Target thing not found: {request.TargetThingId}");
-                    }
-                    target = thing;
-                }
-                else if (request.TargetPosition != null)
-                {
-                    target = new IntVec3(
-                        request.TargetPosition.X, 0, request.TargetPosition.Z);
+                    return ApiResult.ValidationFail("count must be greater than zero");
                 }
 
-                bool success = PawnHelper.AssignJob(pawn, jobDef, target, request.Queue);
+                if (!TryResolveTarget(request.TargetThingId, request.TargetPosition, out LocalTargetInfo target, out int missing))
+                {
+                    return ApiResult.NotFound($"Target thing not found: {missing}");
+                }
+                if (!TryResolveTarget(request.TargetBThingId, request.TargetBPosition, out LocalTargetInfo targetB, out missing))
+                {
+                    return ApiResult.NotFound($"Target B thing not found: {missing}");
+                }
+
+                bool success = PawnHelper.AssignJob(pawn, jobDef, target, targetB, request.Count, request.Queue);
                 if (!success)
                 {
                     return ApiResult.Fail($"Pawn {request.PawnId} could not accept job {request.JobDef}");
+                }
+                return ApiResult.Ok();
+            }
+            catch (Exception ex)
+            {
+                return ApiResult.Fail(ex.Message);
+            }
+        }
+
+        /// <summary>A thing (pawns included) by id on any map, else a cell, else Invalid. False when the id is not found.</summary>
+        private static bool TryResolveTarget(int? thingId, PositionDto position, out LocalTargetInfo target, out int missing)
+        {
+            target = LocalTargetInfo.Invalid;
+            missing = 0;
+            if (thingId.HasValue)
+            {
+                Thing thing = null;
+                foreach (Map map in Find.Maps)
+                {
+                    thing = map.listerThings.AllThings.FirstOrDefault(t => t.thingIDNumber == thingId.Value)
+                        ?? map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.thingIDNumber == thingId.Value);
+                    if (thing != null) break;
+                }
+                if (thing == null)
+                {
+                    missing = thingId.Value;
+                    return false;
+                }
+                target = thing;
+            }
+            else if (position != null)
+            {
+                target = new IntVec3(position.X, 0, position.Z);
+            }
+            return true;
+        }
+
+        public ApiResult<GiveItemsResultDto> GiveItems(GiveItemsRequestDto request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return ApiResult<GiveItemsResultDto>.ValidationFail("pawn_id, receiver_pawn_id and thing_id are required");
+                }
+                Pawn giver = PawnHelper.FindPawnById(request.PawnId);
+                Pawn receiver = PawnHelper.FindPawnById(request.ReceiverPawnId);
+                if (giver == null || receiver == null)
+                {
+                    return ApiResult<GiveItemsResultDto>.NotFound($"Pawn not found: {(giver == null ? request.PawnId : request.ReceiverPawnId)}");
+                }
+                if (!TryResolveTarget(request.ThingId, null, out LocalTargetInfo item, out _) || !item.HasThing)
+                {
+                    return ApiResult<GiveItemsResultDto>.NotFound($"Thing not found: {request.ThingId}");
+                }
+                if (!GiveItemsToPawnUtility.IsWaitingForItems(receiver))
+                {
+                    return ApiResult<GiveItemsResultDto>.ValidationFail($"{receiver.LabelShort} is not waiting for items");
+                }
+                int waiting = GiveItemsToPawnUtility.ItemCountLeftToCollect(receiver);
+                if (waiting <= 0)
+                {
+                    return ApiResult<GiveItemsResultDto>.ValidationFail($"{receiver.LabelShort} already has or is being brought what they asked for");
+                }
+                // The same job as the player's right click on the receiver (GiveItemsToPawnUtility.GetFloatMenuOptionsForPawn).
+                // The driver itself takes the closest stack of that kind and works out how many are still missing.
+                Job job = JobMaker.MakeJob(JobDefOf.GiveToPawn, item.Thing, receiver);
+                job.haulMode = HaulMode.ToContainer;
+                job.lord = receiver.GetLord();
+                if (!giver.jobs.TryTakeOrderedJob(job, JobTag.Misc))
+                {
+                    return ApiResult<GiveItemsResultDto>.Fail($"{giver.LabelShort} could not take the job",
+                        System.Net.HttpStatusCode.Conflict, "job_refused");
+                }
+                return ApiResult<GiveItemsResultDto>.Ok(new GiveItemsResultDto { CountWaiting = waiting });
+            }
+            catch (Exception ex)
+            {
+                return ApiResult<GiveItemsResultDto>.Fail(ex.Message);
+            }
+        }
+
+        public ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrEmpty(request.Mode))
+                {
+                    return ApiResult.ValidationFail("pawn_id and mode are required");
+                }
+                Pawn pawn = PawnHelper.FindPawnById(request.PawnId);
+                if (pawn == null)
+                {
+                    return ApiResult.NotFound($"Pawn not found: {request.PawnId}");
+                }
+                if (!pawn.IsPrisonerOfColony || pawn.guest == null)
+                {
+                    return ApiResult.ValidationFail($"{pawn.LabelShort} is not a prisoner of the colony");
+                }
+                PrisonerInteractionModeDef mode = DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading
+                    .FirstOrDefault(d => string.Equals(d.defName, request.Mode, StringComparison.Ordinal));
+                if (mode == null)
+                {
+                    return ApiResult.ValidationFail("mode must be one of: " + string.Join(", ",
+                        DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading.Select(d => d.defName)));
+                }
+                if (mode.isNonExclusiveInteraction)
+                {
+                    if (pawn.guest.IsInteractionEnabled(mode) != request.Enabled)
+                    {
+                        pawn.guest.ToggleNonExclusiveInteraction(mode, request.Enabled);
+                    }
+                }
+                else
+                {
+                    pawn.guest.SetExclusiveInteraction(mode);
                 }
                 return ApiResult.Ok();
             }

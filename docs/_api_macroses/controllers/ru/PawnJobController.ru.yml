@@ -20,11 +20,14 @@ desc: |-
 
         Вы можете получить полный, актуальный список всех доступных определений работ в вашей текущей игре (включая добавленные модами), сделав `GET`-запрос к конечной точке `/api/v1/def/all` и изучив массив `job_defs`.
     
-    !!! note "Текущие ограничения работы"
+    !!! note "Цели и количество"
 
         «Под капотом» задачи RimWorld могут требовать до трех целей (`targetA`, `targetB`, `targetC`).
-        В настоящее время эта конечная точка поддерживает только задачи с одной целью (сопоставляется с `targetA`).
-        Задачи, требующие нескольких целей (например, переноска предмета *на* конкретный склад), пока не поддерживаются.
+        `target_thing_id` / `target_position` сопоставляются с `targetA`, а `target_b_thing_id` /
+        `target_b_position` — с `targetB` (предмет, пешка или клетка). `count` задаёт `Job.count` для задач,
+        которые его используют, и должен быть больше нуля. `targetC` не поддерживается.
+        Некоторым задачам нужно больше, чем цели: передача предметов попрошайке требует ещё и lord просящего,
+        поэтому для неё используйте `POST /api/v1/pawn/give-items`.
         *(Совет: посмотрите класс `Verse.JobMaker` в исходном коде RimWorld, чтобы увидеть различные перегрузки `MakeJob` и то, как задачи создаются и объединяются внутри).*
         
         **Примеры поддерживаемых в данный момент JobDef:**
@@ -61,6 +64,9 @@ desc: |-
         "job_def": "Mine",
         "target_thing_id": 456,
         "target_position": {"x": 10, "y": 0, "z": 15},
+        "target_b_thing_id": 789,
+        "target_b_position": {"x": 12, "y": 0, "z": 15},
+        "count": 10,
         "queue": false
     }
     ```
@@ -144,3 +150,98 @@ desc: |-
     ```
   method: POST
   csharp_method: AssignBedRest
+
+/api/v1/pawn/give-items:
+  desc: |-
+    Колонист относит предметы пешке, которая их просит, например попрошайкам или паломникам из задания.
+    Создаётся та же задача, что и при правом клике игрока по получателю: колонист берёт ближайшую стопку
+    того же вида, что и `thing_id`, несёт столько, сколько ещё не хватает, и отдаёт; задание получает сигнал
+    `ReceivedItems`. Запасы уменьшаются на отданное количество.
+
+    `count_waiting` — сколько получатель ещё ждал. Запрос возвращает 400, если получатель сейчас ничего
+    не ждёт (например, ещё идёт к колонии или уже получил своё).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/give-items' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 215,
+        "receiver_pawn_id": 43151,
+        "thing_id": 3861
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 215,
+        "receiver_pawn_id": 43151,
+        "thing_id": 3861
+    }
+    ```
+  response: |-
+    **Ответ:**
+    ```json
+    {
+        "success": true,
+        "data": {"count_waiting": 1},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+
+    **Ответ (получатель сейчас ничего не ждёт, HTTP 400):**
+    ```json
+    {
+        "success": false,
+        "error_code": "validation_error",
+        "errors": ["Request validation failed: Pothier is not waiting for items"],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: GiveItems
+
+/api/v1/pawn/prisoner/interaction:
+  desc: |-
+    Задаёт, что надзиратели делают с заключённым, как во вкладке заключённого: `MaintainOnly`, `AttemptRecruit`,
+    `ReduceResistance`, `Release`, `Execution` и режимы дополнений (`Enslave`, `Convert`, `Bloodfeed`...).
+    Неизвестный режим возвращает 400 со списком режимов загруженной игры. Режимы, которые игра включает
+    вместе с основным (неэксклюзивные), включаются и выключаются полем `enabled`.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/prisoner/interaction' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 33461,
+        "mode": "AttemptRecruit",
+        "enabled": true
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 33461,
+        "mode": "AttemptRecruit",
+        "enabled": true
+    }
+    ```
+  response: |-
+    **Ответ:**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: SetPrisonerInteraction

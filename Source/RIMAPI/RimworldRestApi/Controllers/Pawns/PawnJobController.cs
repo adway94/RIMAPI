@@ -25,6 +25,24 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/pawn/give-items")]
+        [EndpointMetadata("Have a colonist carry items to a pawn who asks for them (beggars, pilgrims), as a right click does")]
+        public async Task GiveItems(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<GiveItemsRequestDto>();
+            var result = _pawnJobService.GiveItems(body);
+            await context.SendJsonResponse(result);
+        }
+
+        [Post("/api/v1/pawn/prisoner/interaction")]
+        [EndpointMetadata("Set what the wardens do with a prisoner (recruit, reduce resistance, release, execute...)")]
+        public async Task SetPrisonerInteraction(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<PrisonerInteractionRequestDto>();
+            var result = _pawnJobService.SetPrisonerInteraction(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Post("/api/v1/pawn/medical/tend")]
         [EndpointMetadata("Assign a doctor to tend a patient")]
         public async Task AssignTendJob(RimApiContext context)

@@ -8,5 +8,7 @@ namespace RIMAPI.Services
         ApiResult AssignJob(PawnJobRequestDto request);
         ApiResult AssignTendJob(MedicalTendRequestDto request);
         ApiResult AssignBedRest(MedicalBedRestRequestDto request);
+        ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request);
+        ApiResult<GiveItemsResultDto> GiveItems(GiveItemsRequestDto request);
     }
 }
