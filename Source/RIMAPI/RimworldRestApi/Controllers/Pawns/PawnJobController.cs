@@ -34,6 +34,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/pawn/capture")]
+        [EndpointMetadata("Take a downed pawn prisoner, as the player's capture order does: the game chooses the prison bed")]
+        public async Task CapturePawn(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<CapturePawnRequestDto>();
+            var result = _pawnJobService.CapturePawn(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Post("/api/v1/pawn/prisoner/interaction")]
         [EndpointMetadata("Set what the wardens do with a prisoner (recruit, reduce resistance, release, execute...)")]
         public async Task SetPrisonerInteraction(RimApiContext context)

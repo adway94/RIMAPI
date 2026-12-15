@@ -10,5 +10,6 @@ namespace RIMAPI.Services
         ApiResult AssignBedRest(MedicalBedRestRequestDto request);
         ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request);
         ApiResult<GiveItemsResultDto> GiveItems(GiveItemsRequestDto request);
+        ApiResult<CapturePawnResultDto> CapturePawn(CapturePawnRequestDto request);
     }
 }

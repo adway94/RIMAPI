@@ -172,6 +172,55 @@ namespace RIMAPI.Services
             }
         }
 
+        public ApiResult<CapturePawnResultDto> CapturePawn(CapturePawnRequestDto request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return ApiResult<CapturePawnResultDto>.ValidationFail("pawn_id and target_pawn_id are required");
+                }
+                Pawn captor = PawnHelper.FindPawnById(request.PawnId);
+                Pawn target = PawnHelper.FindPawnById(request.TargetPawnId);
+                if (captor == null || target == null)
+                {
+                    return ApiResult<CapturePawnResultDto>.NotFound($"Pawn not found: {(captor == null ? request.PawnId : request.TargetPawnId)}");
+                }
+                // The same checks and the same bed search as FloatMenuOptionProvider_CapturePawn.
+                if (!target.CanBeCaptured())
+                {
+                    return ApiResult<CapturePawnResultDto>.ValidationFail($"{target.LabelShort} cannot be captured");
+                }
+                if (!HealthAIUtility.CanRescueNow(captor, target, forced: true))
+                {
+                    return ApiResult<CapturePawnResultDto>.ValidationFail(
+                        $"{captor.LabelShort} cannot take {target.LabelShort} now (not downed, unreachable or reserved)");
+                }
+                Building_Bed bed = RestUtility.FindBedFor(target, captor, checkSocialProperness: false, ignoreOtherReservations: false, GuestStatus.Prisoner)
+                    ?? RestUtility.FindBedFor(target, captor, checkSocialProperness: false, ignoreOtherReservations: true, GuestStatus.Prisoner);
+                if (bed == null)
+                {
+                    return ApiResult<CapturePawnResultDto>.Fail(
+                        $"{"CannotCapture".Translate()}: {"NoPrisonerBed".Translate()}. A prisoner bed must be inside a prison cell: a closed room whose beds are all for prisoners",
+                        System.Net.HttpStatusCode.Conflict, "no_prisoner_bed");
+                }
+                bool angers = target.Faction != null && target.Faction != Faction.OfPlayer && !target.Faction.Hidden
+                    && !target.Faction.HostileTo(Faction.OfPlayer) && !target.IsPrisonerOfColony;
+                Job job = JobMaker.MakeJob(JobDefOf.Capture, target, bed);
+                job.count = 1;
+                if (!captor.jobs.TryTakeOrderedJob(job, JobTag.Misc))
+                {
+                    return ApiResult<CapturePawnResultDto>.Fail($"{captor.LabelShort} could not take the job",
+                        System.Net.HttpStatusCode.Conflict, "job_refused");
+                }
+                return ApiResult<CapturePawnResultDto>.Ok(new CapturePawnResultDto { BedId = bed.thingIDNumber, AngersFaction = angers });
+            }
+            catch (Exception ex)
+            {
+                return ApiResult<CapturePawnResultDto>.Fail(ex.Message);
+            }
+        }
+
         public ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request)
         {
             try

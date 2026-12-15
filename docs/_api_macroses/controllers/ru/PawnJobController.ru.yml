@@ -247,3 +247,53 @@ desc: |-
     ```
   method: POST
   csharp_method: SetPrisonerInteraction
+
+/api/v1/pawn/capture:
+  desc: |-
+    Берёт в плен пешку без сознания, как приказ игрока «захватить»: те же проверки, кровать в камере выбирает
+    сама игра (`RestUtility.FindBedFor`). Колонист относит пленника туда, и тот становится заключённым.
+    `angers_faction` — true, если пешка из невраждебной фракции. 400, если её нельзя захватить сейчас;
+    409 / `no_prisoner_bed`, если нет кровати для заключённых, которую игра бы использовала.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/capture' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 209,
+        "target_pawn_id": 43968
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 209,
+        "target_pawn_id": 43968
+    }
+    ```
+  response: |-
+    **Ответ:**
+    ```json
+    {
+        "success": true,
+        "data": {"bed_id": 22889, "angers_faction": false},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+
+    **Ответ (нет камеры, HTTP 409):**
+    ```json
+    {
+        "success": false,
+        "error_code": "no_prisoner_bed",
+        "errors": ["Cannot capture: No reachable, un-reserved, enclosed prisoner-marked bed in safe temperature.. A prisoner bed must be inside a prison cell: a closed room whose beds are all for prisoners"],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: CapturePawn

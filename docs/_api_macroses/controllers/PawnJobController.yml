@@ -253,3 +253,53 @@ desc: |-
     ```
   method: POST
   csharp_method: SetPrisonerInteraction
+
+/api/v1/pawn/capture:
+  desc: |-
+    Take a downed pawn prisoner, as the player's capture order does: the same checks, and the game chooses the
+    prison bed (`RestUtility.FindBedFor`). The colonist carries them there and they become a prisoner.
+    `angers_faction` is true when they belong to a faction that is not hostile. 400 when they cannot be
+    captured or taken now; 409 / `no_prisoner_bed` when there is no prison bed the game would use.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/capture' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 209,
+        "target_pawn_id": 43968
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 209,
+        "target_pawn_id": 43968
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"bed_id": 22889, "angers_faction": false},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+
+    **Response (no prison cell, HTTP 409):**
+    ```json
+    {
+        "success": false,
+        "error_code": "no_prisoner_bed",
+        "errors": ["Cannot capture: No reachable, un-reserved, enclosed prisoner-marked bed in safe temperature.. A prisoner bed must be inside a prison cell: a closed room whose beds are all for prisoners"],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: CapturePawn

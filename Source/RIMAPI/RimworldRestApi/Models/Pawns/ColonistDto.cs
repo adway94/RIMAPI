@@ -265,6 +265,22 @@ namespace RIMAPI.Models
         public int? ThingId { get; set; }
     }
 
+    public class CapturePawnRequestDto
+    {
+        /// <summary>The colonist who carries them.</summary>
+        public int PawnId { get; set; }
+        /// <summary>The pawn to take prisoner: someone downed who is not ours.</summary>
+        public int TargetPawnId { get; set; }
+    }
+
+    public class CapturePawnResultDto
+    {
+        /// <summary>The prison bed the game chose.</summary>
+        public int BedId { get; set; }
+        /// <summary>Capturing a member of a faction that is not hostile angers it.</summary>
+        public bool AngersFaction { get; set; }
+    }
+
     public class GiveItemsResultDto
     {
         /// <summary>How many the receiver was still waiting for when the job was given.</summary>
