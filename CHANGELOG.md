@@ -7,6 +7,9 @@
 - **Letters:** `GET /api/v1/letters` lists the letters on screen and `POST /api/v1/letters/dismiss` dismisses them by id or age, as a right click does. Letters waiting for a choice are kept.
 - **Tame and Slaughter Orders:** `POST /api/v1/order/designate/area` accepts `tame` and `slaughter`, checked by the game's own designators. When no animal could be marked the result is partial, with the game's reason for each.
 
+### Fixed
+- **Blueprint Placement:** `POST /api/v1/builder/blueprint` checks each blueprint with `GenConstruct.CanPlaceBlueprintAt`, as the build menu does. Refused ones are skipped and named with the game's reason; 409 / `placement_refused` when all are refused. Before, a bed placed on a wall replaced the wall.
+
 ## v2.0.0 - 2026-12-11
 
 ### Breaking

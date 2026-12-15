@@ -140,6 +140,10 @@ desc: |-
   desc: |-
     Places blueprints for a copied area, allowing colonists to construct
     the buildings.
+
+    Each blueprint is first checked with the game's own placement rules (`GenConstruct.CanPlaceBlueprintAt`,
+    what the build menu asks): one that the game refuses is skipped and named in the warnings, with the
+    game's reason. When every blueprint is refused the request fails with 409 / `placement_refused`.
   curl: |-
     **Example:**
     ```bash

@@ -183,6 +183,7 @@ namespace RIMAPI.Services
                 int anchorX = request.Position.X;
                 int anchorZ = request.Position.Z;
                 int count = 0;
+                var refused = new List<string>();
 
                 // 1. Place Floor Blueprints
                 foreach (var floorDto in request.Blueprint.Floors)
@@ -193,6 +194,12 @@ namespace RIMAPI.Services
                         TerrainDef terrainDef = DefDatabase<TerrainDef>.GetNamedSilentFail(floorDto.DefName);
                         if (terrainDef != null)
                         {
+                            AcceptanceReport floorReport = GenConstruct.CanPlaceBlueprintAt(terrainDef, pos, Rot4.North, map);
+                            if (!floorReport.Accepted)
+                            {
+                                refused.Add($"{terrainDef.defName} at ({pos.x}, {pos.z}): {floorReport.Reason}");
+                                continue;
+                            }
                             // PlaceBlueprintForBuild works for TerrainDefs too
                             GenConstruct.PlaceBlueprintForBuild(terrainDef, pos, map, Rot4.North, Faction.OfPlayer, null);
                             count++;
@@ -217,8 +224,14 @@ namespace RIMAPI.Services
                         stuffDef = DefDatabase<ThingDef>.GetNamedSilentFail(buildDto.StuffDefName);
                     }
 
-                    // Create Blueprint
-                    // Note: GenConstruct handles checking if it can be placed, checking affordance, etc.
+                    // PlaceBlueprintForBuild does not check anything: a bed placed on a wall replaced the wall.
+                    // Ask what the game's build menu asks first.
+                    AcceptanceReport report = GenConstruct.CanPlaceBlueprintAt(thingDef, pos, new Rot4(buildDto.Rotation), map, false, null, null, stuffDef);
+                    if (!report.Accepted)
+                    {
+                        refused.Add($"{thingDef.defName} at ({pos.x}, {pos.z}): {report.Reason}");
+                        continue;
+                    }
                     GenConstruct.PlaceBlueprintForBuild(
                         thingDef,
                         pos,
@@ -230,7 +243,12 @@ namespace RIMAPI.Services
                     count++;
                 }
 
-                return ApiResult.Ok();
+                if (refused.Count == 0)
+                    return ApiResult.Ok();
+                if (count == 0)
+                    return ApiResult.Fail("The game refused every placement: " + string.Join("; ", refused),
+                        System.Net.HttpStatusCode.Conflict, "placement_refused");
+                return ApiResult.Partial(refused);
             }
             catch (Exception ex)
             {
