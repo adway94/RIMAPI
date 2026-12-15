@@ -469,8 +469,8 @@ desc: |-
             "faction": "PlayerColony",
             "position": {
                 "x": 67,
-                "y": 119,
-                "z": 0
+                "y": 0,
+                "z": 119
             },
             "pregnant": false
             },
@@ -480,8 +480,8 @@ desc: |-
             "def": "Hare",
             "position": {
                 "x": 50,
-                "y": 40,
-                "z": 0
+                "y": 0,
+                "z": 40
             },
             "pregnant": false
             }

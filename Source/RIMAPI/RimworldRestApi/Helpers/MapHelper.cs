@@ -212,7 +212,7 @@ namespace RIMAPI.Helpers
                         Name = p.LabelShortCap,
                         Def = p.def?.defName,
                         Faction = p.Faction?.ToString(),
-                        Position = new PositionDto { X = p.Position.x, Y = p.Position.z },
+                        Position = new PositionDto { X = p.Position.x, Y = p.Position.y, Z = p.Position.z },
                         Trainer = p
                             .relations?.DirectRelations.Where(r => r.def == PawnRelationDefOf.Bond)
                             .Select(r => r.otherPawn?.thingIDNumber)
