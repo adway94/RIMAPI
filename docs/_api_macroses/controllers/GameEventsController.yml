@@ -263,3 +263,68 @@ desc: |-
     }
     ```
   method: POST
+
+/api/v1/letters:
+  desc: |-
+    List the letters on the right side of the screen. `can_dismiss` tells whether the player could dismiss
+    the letter with a right click; letters waiting for a choice cannot be dismissed.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/letters'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": [
+            {"id": 6, "label": "Raid: Trash Crew", "def_name": "ThreatBig", "arrival_tick": 324000, "can_dismiss": true},
+            {"id": 8, "label": "Quest available: Mechanoid Signal", "def_name": "NewQuest", "arrival_tick": 361000, "can_dismiss": true}
+        ],
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: GET
+  csharp_method: GetLetters
+
+/api/v1/letters/dismiss:
+  desc: |-
+    Dismiss letters as a right click does: they leave the screen and stay in the message history.
+    Give `letter_ids`, `older_than_ticks` (every dismissable letter at least that old) or both.
+    Letters waiting for a choice are kept; a warning names the ones asked for by id.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/letters/dismiss' \
+    --header 'content-type: application/json' \
+    --data '{
+        "letter_ids": [6],
+        "older_than_ticks": 60000
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "letter_ids": [6],
+        "older_than_ticks": 60000
+    }
+    ```
+  response: |-
+    **Response (partial):**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": ["Letter 999999 not found"],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: DismissLetters

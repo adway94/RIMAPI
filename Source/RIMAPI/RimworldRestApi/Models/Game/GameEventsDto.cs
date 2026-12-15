@@ -211,4 +211,22 @@ namespace RIMAPI.Models
         // Pod opening delay
         public int PodOpenDelay { get; set; } = 140;
     }
+
+    public class LetterDto
+    {
+        public int Id { get; set; }
+        public string Label { get; set; }
+        public string DefName { get; set; }
+        public int ArrivalTick { get; set; }
+        /// <summary>Whether the player could dismiss it with a right click (choice letters waiting for an answer cannot).</summary>
+        public bool CanDismiss { get; set; }
+    }
+
+    public class DismissLettersRequestDto
+    {
+        /// <summary>The letters to dismiss, by id. Optional when older_than_ticks is given.</summary>
+        public List<int> LetterIds { get; set; }
+        /// <summary>Dismiss every dismissable letter that arrived at least this many ticks ago. Optional.</summary>
+        public int? OlderThanTicks { get; set; }
+    }
 }

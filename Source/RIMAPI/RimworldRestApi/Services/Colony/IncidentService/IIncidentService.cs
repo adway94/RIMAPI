@@ -13,6 +13,8 @@ namespace RIMAPI.Services
         ApiResult TriggerIncident(TriggerIncidentRequestDto request);
         ApiResult<IncidentChanceDto> GetIncidentChance(IncidentChanceRequestDto request);
         ApiResult<List<IncidentWeightDto>> GetTopIncidents(int limit = 10);
+        ApiResult<List<LetterDto>> GetLetters();
+        ApiResult DismissLetters(DismissLettersRequestDto request);
 
     }
 }

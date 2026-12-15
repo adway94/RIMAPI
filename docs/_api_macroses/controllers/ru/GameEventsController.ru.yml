@@ -263,3 +263,68 @@ desc: |-
     }
     ```
   method: POST
+
+/api/v1/letters:
+  desc: |-
+    Список писем в правой части экрана. `can_dismiss` показывает, может ли игрок убрать письмо правым кликом;
+    письма, ожидающие выбора, убрать нельзя.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/letters'
+    ```
+  request: ''
+  response: |-
+    **Ответ:**
+    ```json
+    {
+        "success": true,
+        "data": [
+            {"id": 6, "label": "Raid: Trash Crew", "def_name": "ThreatBig", "arrival_tick": 324000, "can_dismiss": true},
+            {"id": 8, "label": "Quest available: Mechanoid Signal", "def_name": "NewQuest", "arrival_tick": 361000, "can_dismiss": true}
+        ],
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: GET
+  csharp_method: GetLetters
+
+/api/v1/letters/dismiss:
+  desc: |-
+    Убирает письма так же, как правый клик: они исчезают с экрана и остаются в истории сообщений.
+    Укажите `letter_ids`, `older_than_ticks` (все убираемые письма не моложе этого) или оба поля.
+    Письма, ожидающие выбора, остаются; для запрошенных по id выдаётся предупреждение.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/letters/dismiss' \
+    --header 'content-type: application/json' \
+    --data '{
+        "letter_ids": [6],
+        "older_than_ticks": 60000
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "letter_ids": [6],
+        "older_than_ticks": 60000
+    }
+    ```
+  response: |-
+    **Ответ (частичный):**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": ["Letter 999999 not found"],
+        "timestamp": "2026-12-15T15:00:00.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: DismissLetters

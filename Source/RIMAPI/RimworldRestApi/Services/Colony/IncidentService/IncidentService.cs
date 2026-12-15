@@ -15,6 +15,71 @@ namespace RIMAPI.Services
     {
         public IncidentService() { }
 
+        public ApiResult<List<LetterDto>> GetLetters()
+        {
+            try
+            {
+                var letters = Find.LetterStack.LettersListForReading.Select(l => new LetterDto
+                {
+                    Id = l.ID,
+                    Label = l.Label.Resolve(),
+                    DefName = l.def?.defName,
+                    ArrivalTick = l.arrivalTick,
+                    CanDismiss = l.CanDismissWithRightClick,
+                }).ToList();
+                return ApiResult<List<LetterDto>>.Ok(letters);
+            }
+            catch (Exception ex)
+            {
+                return ApiResult<List<LetterDto>>.Fail(ex.Message);
+            }
+        }
+
+        public ApiResult DismissLetters(DismissLettersRequestDto request)
+        {
+            try
+            {
+                if (request == null || ((request.LetterIds == null || request.LetterIds.Count == 0) && !request.OlderThanTicks.HasValue))
+                {
+                    return ApiResult.ValidationFail("letter_ids or older_than_ticks is required");
+                }
+                if (request.OlderThanTicks.HasValue && request.OlderThanTicks.Value < 0)
+                {
+                    return ApiResult.ValidationFail("older_than_ticks must not be negative");
+                }
+                int now = Find.TickManager.TicksGame;
+                var warnings = new List<string>();
+                var chosen = Find.LetterStack.LettersListForReading
+                    .Where(l => (request.LetterIds != null && request.LetterIds.Contains(l.ID))
+                        || (request.OlderThanTicks.HasValue && now - l.arrivalTick >= request.OlderThanTicks.Value))
+                    .ToList();
+                if (request.LetterIds != null)
+                {
+                    foreach (int id in request.LetterIds.Where(id => chosen.All(l => l.ID != id)))
+                    {
+                        warnings.Add($"Letter {id} not found");
+                    }
+                }
+                foreach (Letter letter in chosen)
+                {
+                    if (!letter.CanDismissWithRightClick)
+                    {
+                        if (request.LetterIds != null && request.LetterIds.Contains(letter.ID))
+                        {
+                            warnings.Add($"Letter {letter.ID} ({letter.Label.Resolve()}) is waiting for an answer and cannot be dismissed");
+                        }
+                        continue;
+                    }
+                    Find.LetterStack.RemoveLetter(letter);
+                }
+                return warnings.Count > 0 ? ApiResult.Partial(warnings) : ApiResult.Ok();
+            }
+            catch (Exception ex)
+            {
+                return ApiResult.Fail(ex.Message);
+            }
+        }
+
         public ApiResult<IncidentsDto> GetIncidentsData(int mapId)
         {
             try

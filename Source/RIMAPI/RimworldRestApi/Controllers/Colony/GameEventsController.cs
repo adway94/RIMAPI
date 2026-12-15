@@ -24,6 +24,23 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Get("/api/v1/letters")]
+        [EndpointMetadata("Get the letters on the right side of the screen")]
+        public async Task GetLetters(RimApiContext context)
+        {
+            var result = _incidentService.GetLetters();
+            await context.SendJsonResponse(result);
+        }
+
+        [Post("/api/v1/letters/dismiss")]
+        [EndpointMetadata("Dismiss letters as a right click in the game does; they stay in the message history")]
+        public async Task DismissLetters(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<DismissLettersRequestDto>();
+            var result = _incidentService.DismissLetters(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Get("/api/v1/incidents")]
         [EndpointMetadata("Get map incidents")]
         public async Task GetIncidentsData(RimApiContext context)
