@@ -16,6 +16,9 @@
 - **Designate Types:** `POST /api/v1/order/designate/area` refuses an unknown `type` with 400 and the valid ones. Before, it marked nothing and answered success.
 - **Tending:** `POST /api/v1/pawn/medical/tend` brings medicine as the game's own tending does (the best the patient's care setting allows). Before, the doctor tended without any.
 
+### Changed
+- **Work Priorities:** colonist details list every work type, with `priority` 0 for work that is off and `is_totally_disabled` for work the colonist can never do. Before, only work that was on was listed, so off and unable looked the same.
+
 ## v2.0.0 - 2026-12-11
 
 ### Breaking
