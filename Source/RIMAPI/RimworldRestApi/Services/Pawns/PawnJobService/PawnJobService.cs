@@ -221,6 +221,61 @@ namespace RIMAPI.Services
             }
         }
 
+        public ApiResult<RescuePawnResultDto> RescuePawn(RescuePawnRequestDto request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return ApiResult<RescuePawnResultDto>.ValidationFail("pawn_id and target_pawn_id are required");
+                }
+                Pawn rescuer = PawnHelper.FindPawnById(request.PawnId);
+                Pawn target = PawnHelper.FindPawnById(request.TargetPawnId);
+                if (rescuer == null || target == null)
+                {
+                    return ApiResult<RescuePawnResultDto>.NotFound($"Pawn not found: {(rescuer == null ? request.PawnId : request.TargetPawnId)}");
+                }
+                // The same checks and the same bed search as FloatMenuOptionProvider_RescuePawn.
+                if (!HealthAIUtility.CanRescueNow(rescuer, target, forced: true))
+                {
+                    return ApiResult<RescuePawnResultDto>.ValidationFail(
+                        $"{rescuer.LabelShort} cannot carry {target.LabelShort} now (not down, unreachable or reserved)");
+                }
+                if (target.IsPrisonerOfColony || target.IsSlaveOfColony || target.IsColonyMech
+                    || (target.Faction != null && target.Faction.HostileTo(Faction.OfPlayer)))
+                {
+                    return ApiResult<RescuePawnResultDto>.ValidationFail(
+                        $"{target.LabelShort} is not someone to rescue: capture an enemy, a prisoner stays in their cell");
+                }
+                if (target.playerSettings != null && target.playerSettings.medCare == MedicalCareCategory.NoCare)
+                {
+                    return ApiResult<RescuePawnResultDto>.Fail(
+                        $"{"CannotRescuePawn".Translate(target.Named("PAWN"))}: {"MedicalCareDisabled".Translate()}",
+                        System.Net.HttpStatusCode.Conflict, "no_medical_care");
+                }
+                Building_Bed bed = RestUtility.FindBedFor(target, rescuer, checkSocialProperness: false)
+                    ?? RestUtility.FindBedFor(target, rescuer, checkSocialProperness: false, ignoreOtherReservations: true);
+                if (bed == null)
+                {
+                    string why = target.RaceProps.Animal ? "NoAnimalBed" : "NoNonPrisonerBed";
+                    return ApiResult<RescuePawnResultDto>.Fail($"{"CannotRescue".Translate()}: {why.Translate().CapitalizeFirst()}",
+                        System.Net.HttpStatusCode.Conflict, "no_bed");
+                }
+                Job job = JobMaker.MakeJob(JobDefOf.Rescue, target, bed);
+                job.count = 1;
+                if (!rescuer.jobs.TryTakeOrderedJob(job, JobTag.Misc))
+                {
+                    return ApiResult<RescuePawnResultDto>.Fail($"{rescuer.LabelShort} could not take the job",
+                        System.Net.HttpStatusCode.Conflict, "job_refused");
+                }
+                return ApiResult<RescuePawnResultDto>.Ok(new RescuePawnResultDto { BedId = bed.thingIDNumber });
+            }
+            catch (Exception ex)
+            {
+                return ApiResult<RescuePawnResultDto>.Fail(ex.Message);
+            }
+        }
+
         public ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request)
         {
             try

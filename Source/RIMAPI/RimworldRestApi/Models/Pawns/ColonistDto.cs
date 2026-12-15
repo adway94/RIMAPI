@@ -273,6 +273,20 @@ namespace RIMAPI.Models
         public int TargetPawnId { get; set; }
     }
 
+    public class RescuePawnRequestDto
+    {
+        /// <summary>The colonist who carries them.</summary>
+        public int PawnId { get; set; }
+        /// <summary>The pawn to carry to a bed: one of ours, or a friend, who is down.</summary>
+        public int TargetPawnId { get; set; }
+    }
+
+    public class RescuePawnResultDto
+    {
+        /// <summary>The bed the game chose.</summary>
+        public int BedId { get; set; }
+    }
+
     public class CapturePawnResultDto
     {
         /// <summary>The prison bed the game chose.</summary>

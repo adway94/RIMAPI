@@ -254,6 +254,44 @@ desc: |-
   method: POST
   csharp_method: SetPrisonerInteraction
 
+/api/v1/pawn/rescue:
+  desc: |-
+    Carry one of ours (or a friend) to a bed, as the player's rescue order does: the same checks, and the game
+    chooses the bed (`RestUtility.FindBedFor`). 400 when they cannot be carried now, or are an enemy, a prisoner or a
+    slave; 409 / `no_bed` when there is no bed the game would use, `no_medical_care` when their medical care is off.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/rescue' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 212,
+        "target_pawn_id": 215
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 212,
+        "target_pawn_id": 215
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"bed_id": 44461},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T20:51:50.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: RescuePawn
+
 /api/v1/pawn/capture:
   desc: |-
     Take a downed pawn prisoner, as the player's capture order does: the same checks, and the game chooses the

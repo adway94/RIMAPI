@@ -7,6 +7,7 @@
 - **Letters:** `GET /api/v1/letters` lists the letters on screen and `POST /api/v1/letters/dismiss` dismisses them by id or age, as a right click does. Letters waiting for a choice are kept. Letters about a quest say its id and state, so the ones whose quest ended can be cleared.
 - **Tame and Slaughter Orders:** `POST /api/v1/order/designate/area` accepts `tame` and `slaughter`, checked by the game's own designators. When no animal could be marked the result is partial, with the game's reason for each.
 - **Who a Pawn Is:** pawn lists (`map/pawns`, colonists) say each pawn's `faction`, `is_colonist`, `is_animal`, `is_hostile` and `is_downed`, and for prisoners of the colony their `resistance`, `will`, `recruitable` and `interaction_mode`.
+- **Rescue:** `POST /api/v1/pawn/rescue` carries one of ours who is down to a bed, as the player's rescue order does: the same checks, and the game chooses the bed. 409 / `no_bed` or `no_medical_care` with the game's reason.
 - **Capture:** `POST /api/v1/pawn/capture` takes a downed pawn prisoner as the player's order does: the same checks, and the game chooses the prison bed. 409 / `no_prisoner_bed` with the game's reason when there is none.
 
 ### Fixed

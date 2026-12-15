@@ -11,5 +11,6 @@ namespace RIMAPI.Services
         ApiResult SetPrisonerInteraction(PrisonerInteractionRequestDto request);
         ApiResult<GiveItemsResultDto> GiveItems(GiveItemsRequestDto request);
         ApiResult<CapturePawnResultDto> CapturePawn(CapturePawnRequestDto request);
+        ApiResult<RescuePawnResultDto> RescuePawn(RescuePawnRequestDto request);
     }
 }

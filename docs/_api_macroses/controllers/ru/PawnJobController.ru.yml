@@ -248,6 +248,44 @@ desc: |-
   method: POST
   csharp_method: SetPrisonerInteraction
 
+/api/v1/pawn/rescue:
+  desc: |-
+    Относит нашего (или союзника) в кровать, как приказ игрока «спасти»: те же проверки, кровать выбирает сама игра
+    (`RestUtility.FindBedFor`). 400, если его нельзя нести сейчас или это враг, заключённый или раб; 409 / `no_bed`,
+    если нет кровати, которую игра бы использовала, `no_medical_care`, если медицинский уход отключён.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/pawn/rescue' \
+    --header 'content-type: application/json' \
+    --data '{
+        "pawn_id": 212,
+        "target_pawn_id": 215
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "pawn_id": 212,
+        "target_pawn_id": 215
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {"bed_id": 44461},
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T20:51:50.0000000Z"
+    }
+    ```
+  method: POST
+  csharp_method: RescuePawn
+
 /api/v1/pawn/capture:
   desc: |-
     Берёт в плен пешку без сознания, как приказ игрока «захватить»: те же проверки, кровать в камере выбирает
