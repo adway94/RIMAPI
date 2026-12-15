@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RIMAPI.Core;
 using RIMAPI.Helpers;
@@ -23,6 +24,7 @@ public class OrderService : IOrderService
         CellRect rect = CellRect.FromLimits(start, end);
 
         int count = 0;
+        var refused = new List<string>();
         string type = request.Type.ToLower(); // Cache lowercase type
 
         foreach (IntVec3 c in rect)
@@ -78,6 +80,24 @@ public class OrderService : IOrderService
                     }
                 }
             }
+            else if (type == "tame" || type == "slaughter")
+            {
+                // The game's own designators: the same checks as the player's tools (wild, tameable, ours to slaughter...)
+                Designator designator = type == "tame" ? (Designator)new Designator_Tame() : new Designator_Slaughter();
+                foreach (var p in c.GetThingList(map).OfType<Pawn>().ToList())
+                {
+                    AcceptanceReport report = designator.CanDesignateThing(p);
+                    if (report.Accepted)
+                    {
+                        designator.DesignateThing(p);
+                        count++;
+                    }
+                    else
+                    {
+                        refused.Add($"{p.LabelShort} ({p.thingIDNumber})" + (string.IsNullOrEmpty(report.Reason) ? "" : $": {report.Reason}"));
+                    }
+                }
+            }
             else if (type == "remove-all")
             {
                 var things = c.GetThingList(map);
@@ -89,6 +109,11 @@ public class OrderService : IOrderService
             }
         }
 
+        if ((type == "tame" || type == "slaughter") && count == 0)
+        {
+            refused.Insert(0, $"No animal in the area could be marked to {type}");
+            return ApiResult.Partial(refused);
+        }
         return ApiResult.Ok();
     }
 }

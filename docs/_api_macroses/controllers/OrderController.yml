@@ -11,6 +11,11 @@ desc: The **Order Controller** is for issuing commands to pawns.
     - deconstruct
     - harvest
     - hunt
+    - tame: wild animals the colony could tame, checked by the game's own tame designator
+    - slaughter: the colony's animals, checked by the game's own slaughter designator
+
+    For `tame` and `slaughter`, when no animal in the area could be marked the response is partial:
+    its warnings say why the game refused each animal.
   curl: |-
     **Example:**
     ```bash
