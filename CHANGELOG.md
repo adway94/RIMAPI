@@ -3,6 +3,7 @@
 
 ### Added
 - **Pawn Orders for Agents:** `POST /api/v1/pawn/job` accepts an optional second target (`target_b_thing_id` or `target_b_position`) and a `count`. `POST /api/v1/pawn/give-items` has a colonist carry items to a pawn who asks for them (beggars, pilgrims), with the same job as the player's right click, so quests receive their items. `POST /api/v1/pawn/prisoner/interaction` sets what the wardens do with a prisoner (recruit, reduce resistance, release, execute and the DLC modes).
+- **Bed Settings:** `POST /api/v1/things/bed` sets who a bed is for (`Colonist`, `Prisoner`, `Slave`) and whether it is medical, through the game's own setters.
 
 ## v2.0.0 - 2026-12-11
 

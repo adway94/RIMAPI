@@ -76,6 +76,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/things/bed")]
+        [EndpointMetadata("Set who a bed is for (colonists, prisoners or slaves) and whether it is medical")]
+        public async Task SetBed(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<BedSettingsRequestDto>();
+            var result = _thingsService.SetBed(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Post("/api/v1/things/set-forbidden")]
         [EndpointMetadata("Set forbidden status on one or more things")]
         public async Task SetForbidden(RimApiContext context)

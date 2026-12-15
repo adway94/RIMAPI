@@ -223,6 +223,40 @@ namespace RIMAPI.Services
             }
         }
 
+        public ApiResult SetBed(BedSettingsRequestDto request)
+        {
+            if (request == null)
+                return ApiResult.ValidationFail("building_id is required");
+            Building_Bed bed = null;
+            foreach (Map map in Find.Maps)
+            {
+                bed = map.listerBuildings.allBuildingsColonist
+                    .FirstOrDefault(b => b.thingIDNumber == request.BuildingId) as Building_Bed;
+                if (bed != null) break;
+            }
+            if (bed == null)
+                return ApiResult.NotFound($"Bed {request.BuildingId} not found among the colony's buildings");
+
+            if (!string.IsNullOrEmpty(request.OwnerType))
+            {
+                if (!Enum.TryParse(request.OwnerType, true, out BedOwnerType type) || !Enum.IsDefined(typeof(BedOwnerType), type))
+                    return ApiResult.ValidationFail($"owner_type must be one of: {string.Join(", ", Enum.GetNames(typeof(BedOwnerType)))}");
+                if (type == BedOwnerType.Slave && !ModsConfig.IdeologyActive)
+                    return ApiResult.ValidationFail("owner_type Slave needs the Ideology expansion");
+                if (!bed.def.building.bed_humanlike && type != BedOwnerType.Colonist)
+                    return ApiResult.ValidationFail($"{bed.def.defName} is not a bed for people");
+                bed.ForOwnerType = type; // the game's own setter: it unassigns owners that no longer fit
+            }
+
+            if (request.Medical.HasValue)
+            {
+                if (request.Medical.Value && !bed.def.building.bed_canBeMedical)
+                    return ApiResult.ValidationFail($"{bed.def.defName} cannot be a medical bed");
+                bed.Medical = request.Medical.Value;
+            }
+            return ApiResult.Ok();
+        }
+
         public ApiResult SetForbidden(SetForbiddenRequestDto request)
         {
             try

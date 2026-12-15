@@ -60,6 +60,15 @@ namespace RIMAPI.Models
         }
     }
 
+    public class BedSettingsRequestDto
+    {
+        public int BuildingId { get; set; }
+        /// <summary>Colonist, Prisoner or Slave, as the bed's "for" buttons in the game. Optional.</summary>
+        public string OwnerType { get; set; }
+        /// <summary>Medical bed or not. Optional.</summary>
+        public bool? Medical { get; set; }
+    }
+
     public class SetForbiddenRequestDto
     {
         public List<int> ThingIds { get; set; }
