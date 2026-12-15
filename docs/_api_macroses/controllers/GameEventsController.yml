@@ -268,6 +268,8 @@ desc: |-
   desc: |-
     List the letters on the right side of the screen. `can_dismiss` tells whether the player could dismiss
     the letter with a right click; letters waiting for a choice cannot be dismissed.
+    A letter about a quest carries `quest_id` and `quest_state`: once the quest has ended, its letter is
+    done with and can be dismissed.
   curl: |-
     **Example:**
     ```bash
@@ -282,7 +284,8 @@ desc: |-
         "success": true,
         "data": [
             {"id": 6, "label": "Raid: Trash Crew", "def_name": "ThreatBig", "arrival_tick": 324000, "can_dismiss": true},
-            {"id": 8, "label": "Quest available: Mechanoid Signal", "def_name": "NewQuest", "arrival_tick": 361000, "can_dismiss": true}
+            {"id": 8, "label": "Quest available: Mechanoid Signal", "def_name": "NewQuest", "arrival_tick": 361000, "can_dismiss": true, "quest_id": 1, "quest_state": "NotYetAccepted"},
+            {"id": 10, "label": "Quest active: Young Beggar Requests Resources", "def_name": "NewQuest", "arrival_tick": 367244, "can_dismiss": true, "quest_id": 2, "quest_state": "EndedSuccess"}
         ],
         "errors": [],
         "warnings": [],

@@ -26,6 +26,8 @@ namespace RIMAPI.Services
                     DefName = l.def?.defName,
                     ArrivalTick = l.arrivalTick,
                     CanDismiss = l.CanDismissWithRightClick,
+                    QuestId = (l as ChoiceLetter)?.quest?.id,
+                    QuestState = (l as ChoiceLetter)?.quest?.State.ToString(),
                 }).ToList();
                 return ApiResult<List<LetterDto>>.Ok(letters);
             }

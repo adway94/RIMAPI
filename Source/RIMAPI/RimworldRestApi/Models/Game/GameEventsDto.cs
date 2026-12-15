@@ -220,6 +220,10 @@ namespace RIMAPI.Models
         public int ArrivalTick { get; set; }
         /// <summary>Whether the player could dismiss it with a right click (choice letters waiting for an answer cannot).</summary>
         public bool CanDismiss { get; set; }
+        /// <summary>The quest the letter is about, if any.</summary>
+        public int? QuestId { get; set; }
+        /// <summary>That quest's state (Ongoing, NotYetAccepted, EndedSuccess, EndedFailed...): an ended quest's letter is done with.</summary>
+        public string QuestState { get; set; }
     }
 
     public class DismissLettersRequestDto
