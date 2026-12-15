@@ -160,11 +160,14 @@ desc: |-
   desc: |-
     Have a colonist carry items to a pawn who is asking for them, such as the beggars or pilgrims of a quest.
     It creates the same job as the player's right click on the receiver: the colonist takes the closest
-    stack of the kind of `thing_id`, carries as many as are still missing and hands them over, and the
-    quest receives its `ReceivedItems` signal. The stock goes down by what was given.
+    stack of what is asked, carries as many as are still missing and hands them over, and the quest
+    receives its `ReceivedItems` signal. The stock goes down by what was given.
 
-    `count_waiting` is how many the receiver was still waiting for. The request fails with 400 when the
-    receiver is not waiting for items (for example, still walking in, or already served).
+    `thing_id` is optional: without it the colonist looks for what the receiver asks for, as the game's
+    menu does. With it, it must be what is asked. `count_waiting` is how many the receiver was still
+    waiting for and `thing_def` what it asks for. The request fails with 400 when the receiver is not
+    waiting for items (still walking in, or already served), is not the one asking in its group, or
+    when `thing_id` is not what is asked.
   curl: |-
     **Example:**
     ```bash
@@ -191,7 +194,7 @@ desc: |-
     ```json
     {
         "success": true,
-        "data": {"count_waiting": 1},
+        "data": {"count_waiting": 1, "thing_def": "MedicineIndustrial"},
         "errors": [],
         "warnings": [],
         "timestamp": "2026-12-15T15:00:00.0000000Z"

@@ -260,14 +260,17 @@ namespace RIMAPI.Models
         public int PawnId { get; set; }
         /// <summary>The pawn asking for items: a beggar, a pilgrim... waiting for them, as the game's quests set it.</summary>
         public int ReceiverPawnId { get; set; }
-        /// <summary>A stack of what is asked. The colonist takes the closest one of that kind, and as many as are still missing.</summary>
-        public int ThingId { get; set; }
+        /// <summary>Optional: a stack of what is asked. Without it, the closest reachable stack of what the receiver asks for.
+        /// Either way the colonist takes the closest one of that kind, and as many as are still missing.</summary>
+        public int? ThingId { get; set; }
     }
 
     public class GiveItemsResultDto
     {
         /// <summary>How many the receiver was still waiting for when the job was given.</summary>
         public int CountWaiting { get; set; }
+        /// <summary>What the receiver asks for, when the game says it.</summary>
+        public string ThingDef { get; set; }
     }
 
     public class PrisonerInteractionRequestDto

@@ -99,13 +99,55 @@ namespace RIMAPI.Services
                 {
                     return ApiResult<GiveItemsResultDto>.NotFound($"Pawn not found: {(giver == null ? request.PawnId : request.ReceiverPawnId)}");
                 }
-                if (!TryResolveTarget(request.ThingId, null, out LocalTargetInfo item, out _) || !item.HasThing)
-                {
-                    return ApiResult<GiveItemsResultDto>.NotFound($"Thing not found: {request.ThingId}");
-                }
                 if (!GiveItemsToPawnUtility.IsWaitingForItems(receiver))
                 {
                     return ApiResult<GiveItemsResultDto>.ValidationFail($"{receiver.LabelShort} is not waiting for items");
+                }
+                // The game's two waiting toils say who asks and for what (waiting in place, or still walking in);
+                // other toils that wait for items (mods) may not.
+                Pawn asking = null;
+                ThingDef wanted = null;
+                LordToil toil = receiver.GetLord().CurLordToil;
+                if (toil is LordToil_WaitForItems waitHere)
+                {
+                    asking = waitHere.target;
+                    wanted = waitHere.requestedThingDef;
+                }
+                else if (toil is LordToil_TravelAndWaitForItems waitOnTheWay)
+                {
+                    asking = waitOnTheWay.target;
+                    wanted = waitOnTheWay.requestedThingDef;
+                }
+                if (asking != null && asking != receiver)
+                {
+                    return ApiResult<GiveItemsResultDto>.ValidationFail(
+                        $"{receiver.LabelShort} is not the one asking: give to {asking.LabelShort} ({asking.thingIDNumber})");
+                }
+                Thing item;
+                if (request.ThingId.HasValue)
+                {
+                    if (!TryResolveTarget(request.ThingId, null, out LocalTargetInfo found, out _) || !found.HasThing)
+                    {
+                        return ApiResult<GiveItemsResultDto>.NotFound($"Thing not found: {request.ThingId}");
+                    }
+                    item = found.Thing;
+                    if (wanted != null && item.def != wanted)
+                    {
+                        return ApiResult<GiveItemsResultDto>.ValidationFail(
+                            $"{receiver.LabelShort} asks for {wanted.defName}, not {item.def.defName}");
+                    }
+                }
+                else
+                {
+                    if (wanted == null)
+                    {
+                        return ApiResult<GiveItemsResultDto>.ValidationFail("thing_id is required: the game does not say what is asked");
+                    }
+                    item = GiveItemsToPawnUtility.FindItemToGive(giver, wanted);
+                    if (item == null)
+                    {
+                        return ApiResult<GiveItemsResultDto>.NotFound($"No {wanted.defName} that {giver.LabelShort} can reach");
+                    }
                 }
                 int waiting = GiveItemsToPawnUtility.ItemCountLeftToCollect(receiver);
                 if (waiting <= 0)
@@ -114,7 +156,7 @@ namespace RIMAPI.Services
                 }
                 // The same job as the player's right click on the receiver (GiveItemsToPawnUtility.GetFloatMenuOptionsForPawn).
                 // The driver itself takes the closest stack of that kind and works out how many are still missing.
-                Job job = JobMaker.MakeJob(JobDefOf.GiveToPawn, item.Thing, receiver);
+                Job job = JobMaker.MakeJob(JobDefOf.GiveToPawn, item, receiver);
                 job.haulMode = HaulMode.ToContainer;
                 job.lord = receiver.GetLord();
                 if (!giver.jobs.TryTakeOrderedJob(job, JobTag.Misc))
@@ -122,7 +164,7 @@ namespace RIMAPI.Services
                     return ApiResult<GiveItemsResultDto>.Fail($"{giver.LabelShort} could not take the job",
                         System.Net.HttpStatusCode.Conflict, "job_refused");
                 }
-                return ApiResult<GiveItemsResultDto>.Ok(new GiveItemsResultDto { CountWaiting = waiting });
+                return ApiResult<GiveItemsResultDto>.Ok(new GiveItemsResultDto { CountWaiting = waiting, ThingDef = item.def.defName });
             }
             catch (Exception ex)
             {

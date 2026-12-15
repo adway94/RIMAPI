@@ -2,7 +2,7 @@
 ## [Unreleased]
 
 ### Added
-- **Pawn Orders for Agents:** `POST /api/v1/pawn/job` accepts an optional second target (`target_b_thing_id` or `target_b_position`) and a `count`. `POST /api/v1/pawn/give-items` has a colonist carry items to a pawn who asks for them (beggars, pilgrims), with the same job as the player's right click, so quests receive their items. `POST /api/v1/pawn/prisoner/interaction` sets what the wardens do with a prisoner (recruit, reduce resistance, release, execute and the DLC modes).
+- **Pawn Orders for Agents:** `POST /api/v1/pawn/job` accepts an optional second target (`target_b_thing_id` or `target_b_position`) and a `count`. `POST /api/v1/pawn/give-items` has a colonist carry items to a pawn who asks for them (beggars, pilgrims), with the same job as the player's right click, so quests receive their items. Without `thing_id` it fetches what the receiver asks for; a wrong item, or a group member who is not the one asking, gives 400. `POST /api/v1/pawn/prisoner/interaction` sets what the wardens do with a prisoner (recruit, reduce resistance, release, execute and the DLC modes).
 - **Bed Settings:** `POST /api/v1/things/bed` sets who a bed is for (`Colonist`, `Prisoner`, `Slave`) and whether it is medical, through the game's own setters.
 - **Letters:** `GET /api/v1/letters` lists the letters on screen and `POST /api/v1/letters/dismiss` dismisses them by id or age, as a right click does. Letters waiting for a choice are kept.
 - **Tame and Slaughter Orders:** `POST /api/v1/order/designate/area` accepts `tame` and `slaughter`, checked by the game's own designators. When no animal could be marked the result is partial, with the game's reason for each.
