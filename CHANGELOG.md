@@ -14,6 +14,7 @@
 - **Animal Positions:** `GET /api/v1/map/animals` returned the z coordinate as `y` and no `z`. Positions now have `x`, `y` and `z` like every other endpoint. Clients that read `y` as z must read `z`.
 - **Prison Beds:** `POST /api/v1/things/bed` sets the owner type on the whole room and tells the room, as the bed's button does. Before, a room never became a prison cell and the game refused to take prisoners there.
 - **Designate Types:** `POST /api/v1/order/designate/area` refuses an unknown `type` with 400 and the valid ones. Before, it marked nothing and answered success.
+- **Tending:** `POST /api/v1/pawn/medical/tend` brings medicine as the game's own tending does (the best the patient's care setting allows). Before, the doctor tended without any.
 
 ## v2.0.0 - 2026-12-11
 

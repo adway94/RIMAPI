@@ -83,7 +83,11 @@ namespace RIMAPI.Helpers
 
         public static bool AssignTendJob(Pawn doctor, Pawn patient)
         {
-            Job job = JobMaker.MakeJob(JobDefOf.TendPatient, patient);
+            // As WorkGiver_Tend does: the best medicine the patient's care setting allows, or none if there is none.
+            Thing medicine = HealthAIUtility.FindBestMedicine(doctor, patient);
+            Job job = medicine == null ? JobMaker.MakeJob(JobDefOf.TendPatient, patient)
+                : medicine.SpawnedParentOrMe != medicine ? JobMaker.MakeJob(JobDefOf.TendPatient, patient, medicine, medicine.SpawnedParentOrMe)
+                : JobMaker.MakeJob(JobDefOf.TendPatient, patient, medicine);
             return doctor.jobs.TryTakeOrderedJob(job);
         }
 
