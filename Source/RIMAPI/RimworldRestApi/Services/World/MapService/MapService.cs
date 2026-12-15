@@ -64,6 +64,12 @@ namespace RIMAPI.Services
             return ApiResult<List<AnimalDto>>.Ok(result);
         }
 
+        public ApiResult<ClimateDto> GetMapClimate(int mapId)
+        {
+            var result = MapHelper.GetMapClimate(mapId);
+            return result == null ? ApiResult<ClimateDto>.NotFound($"Map not found: {mapId}") : ApiResult<ClimateDto>.Ok(result);
+        }
+
         public ApiResult<List<PlannedBuildDto>> GetMapBlueprints(int mapId)
         {
             var result = MapHelper.GetMapBlueprints(mapId);

@@ -230,6 +230,40 @@ namespace RIMAPI.Helpers
             }
         }
 
+        public static ClimateDto GetMapClimate(int mapId)
+        {
+            Map map = GetMapByID(mapId);
+            if (map == null)
+            {
+                return null;
+            }
+            var growing = GenTemperature.TwelfthsInAverageTemperatureRange(
+                map.Tile, Plant.DefaultMinOptimalGrowthTemperature, Plant.DefaultMaxOptimalGrowthTemperature);
+            return new ClimateDto
+            {
+                Quadrum = GenLocalDate.Twelfth(map).GetQuadrum().Label(),
+                Day = GenLocalDate.DayOfQuadrum(map) + 1,
+                Year = GenLocalDate.Year(map),
+                Hour = GenLocalDate.HourOfDay(map),
+                Season = GenLocalDate.Season(map).Label(),
+                OutdoorTemperature = map.mapTemperature.OutdoorTemp,
+                Twelfth = GenLocalDate.Twelfth(map).ToString(),
+                Twelfths = Enumerable.Range(0, 12).Select(i =>
+                {
+                    var twelfth = (Twelfth)i;
+                    int first = i % 3 * 5 + 1;
+                    return new TwelfthClimateDto
+                    {
+                        Twelfth = twelfth.ToString(),
+                        Quadrum = twelfth.GetQuadrum().Label(),
+                        Days = $"{first}-{first + 4}",
+                        AverageTemperature = GenTemperature.AverageTemperatureAtTileForTwelfth(map.Tile, twelfth),
+                        Growing = growing.Contains(twelfth),
+                    };
+                }).ToList(),
+            };
+        }
+
         public static List<PlannedBuildDto> GetMapBlueprints(int mapId)
         {
             Map map = GetMapByID(mapId);

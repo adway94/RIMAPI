@@ -803,6 +803,41 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/climate:
+  desc: |-
+    Today's date at the map (quadrum, day, year, hour, season) with the temperature outdoors, and the year in
+    twelfths of five days: the average temperature of each and whether crops grow then, as the game's growing
+    period counts it (average between 6 and 42 C).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/map/climate?map_id=0'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {
+            "quadrum": "Jugust",
+            "day": 1,
+            "year": 5500,
+            "hour": 9,
+            "season": "summer",
+            "outdoor_temperature": 28.0,
+            "twelfth": "Seventh",
+            "twelfths": [
+                {"twelfth": "First", "quadrum": "Aprimay", "days": "1-5", "average_temperature": 9.8, "growing": true}
+            ]
+        },
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T23:00:00.0000000Z"
+    }
+    ```
+  method: GET
 /api/v1/map/blueprints:
   desc: |-
     What the colony has planned and not finished: its blueprints and frames. `builds` is what will stand there,

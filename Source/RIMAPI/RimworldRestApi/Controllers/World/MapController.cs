@@ -167,6 +167,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Get("/api/v1/map/climate")]
+        [EndpointMetadata("Today's date and the year in twelfths: average temperature and whether crops grow")]
+        public async Task GetMapClimate(RimApiContext context)
+        {
+            var mapId = RequestParser.GetMapId(context);
+            var result = _mapService.GetMapClimate(mapId);
+            await context.SendJsonResponse(result);
+        }
+
         [Get("/api/v1/map/blueprints")]
         [EndpointMetadata("What the colony has planned and not finished: blueprints and frames, with the materials still to bring")]
         public async Task GetMapBlueprints(RimApiContext context)

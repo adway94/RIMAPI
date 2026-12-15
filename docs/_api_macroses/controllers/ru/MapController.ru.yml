@@ -787,6 +787,41 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/climate:
+  desc: |-
+    Сегодняшняя дата на карте (квадрум, день, год, час, сезон) и температура снаружи, а также год по двенадцатым
+    частям по пять дней: средняя температура каждой и растут ли посевы, как считает игра период роста
+    (средняя от 6 до 42 °C).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/map/climate?map_id=0'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {
+            "quadrum": "Jugust",
+            "day": 1,
+            "year": 5500,
+            "hour": 9,
+            "season": "summer",
+            "outdoor_temperature": 28.0,
+            "twelfth": "Seventh",
+            "twelfths": [
+                {"twelfth": "First", "quadrum": "Aprimay", "days": "1-5", "average_temperature": 9.8, "growing": true}
+            ]
+        },
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T23:00:00.0000000Z"
+    }
+    ```
+  method: GET
 /api/v1/map/blueprints:
   desc: |-
     Что колония запланировала и не достроила: чертежи и каркасы. `builds` — что будет построено, `stuff` —
