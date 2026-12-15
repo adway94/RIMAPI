@@ -787,6 +787,44 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/blueprints:
+  desc: |-
+    Что колония запланировала и не достроила: чертежи и каркасы. `builds` — что будет построено, `stuff` —
+    материал, `stage` — `blueprint` (ещё ничего не доставлено), `frame` (стройка начата, с `work_left`) или
+    `install` (упакованная вещь для установки). `materials_needed` — что ещё нужно принести, по счёту игры.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/map/blueprints?map_id=0'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": [
+            {
+                "id": 51664,
+                "builds": "TableStonecutter",
+                "stuff": "WoodLog",
+                "position": {"x": 124, "y": 0, "z": 115},
+                "rotation": 0,
+                "stage": "blueprint",
+                "work_left": 0.0,
+                "materials_needed": [
+                    {"def_name": "Steel", "count": 30},
+                    {"def_name": "WoodLog", "count": 75}
+                ]
+            }
+        ],
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T22:00:00.0000000Z"
+    }
+    ```
+  method: GET
 /api/v1/map/buildings:
   desc: Получает исчерпывающий список всех зданий и сооружений, присутствующих на активной карте.
   curl: |-

@@ -230,6 +230,38 @@ namespace RIMAPI.Helpers
             }
         }
 
+        public static List<PlannedBuildDto> GetMapBlueprints(int mapId)
+        {
+            Map map = GetMapByID(mapId);
+            if (map == null)
+            {
+                return new List<PlannedBuildDto>();
+            }
+            return map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint)
+                .Concat(map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame))
+                .Where(t => t.Faction == Faction.OfPlayer && t is IConstructible)
+                .Select(t =>
+                {
+                    var c = (IConstructible)t;
+                    var frame = t as Frame;
+                    return new PlannedBuildDto
+                    {
+                        Id = t.thingIDNumber,
+                        Builds = (t is Blueprint b ? b.EntityToBuild() : t.def.entityDefToBuild)?.defName,
+                        Stuff = c.EntityToBuildStuff()?.defName,
+                        Position = new PositionDto { X = t.Position.x, Y = t.Position.y, Z = t.Position.z },
+                        Rotation = t.Rotation.AsInt,
+                        Stage = frame != null ? "frame" : t is Blueprint_Install ? "install" : "blueprint",
+                        WorkLeft = frame != null ? frame.WorkLeft : 0f,
+                        MaterialsNeeded = (c.TotalMaterialCost() ?? new List<ThingDefCountClass>())
+                            .Select(m => m.thingDef).Distinct()
+                            .Select(d => new MaterialNeededDto { DefName = d.defName, Count = c.ThingCountNeeded(d) })
+                            .ToList(),
+                    };
+                })
+                .ToList();
+        }
+
         public static List<ThingDto> GetMapThings(int mapId)
         {
             List<ThingDto> things = new List<ThingDto>();

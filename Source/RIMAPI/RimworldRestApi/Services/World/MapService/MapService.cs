@@ -64,6 +64,12 @@ namespace RIMAPI.Services
             return ApiResult<List<AnimalDto>>.Ok(result);
         }
 
+        public ApiResult<List<PlannedBuildDto>> GetMapBlueprints(int mapId)
+        {
+            var result = MapHelper.GetMapBlueprints(mapId);
+            return ApiResult<List<PlannedBuildDto>>.Ok(result);
+        }
+
         public ApiResult<List<BuildingDto>> GetMapBuildings(int mapId)
         {
             var result = MapHelper.GetMapBuildings(mapId);

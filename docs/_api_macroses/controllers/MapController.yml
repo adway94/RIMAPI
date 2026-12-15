@@ -803,6 +803,45 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/blueprints:
+  desc: |-
+    What the colony has planned and not finished: its blueprints and frames. `builds` is what will stand there,
+    `stuff` its material, `stage` is `blueprint` (nothing delivered yet), `frame` (building has begun, with
+    `work_left`) or `install` (a minified thing to place). `materials_needed` is what is still to be brought,
+    as the game counts it.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/map/blueprints?map_id=0'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": [
+            {
+                "id": 51664,
+                "builds": "TableStonecutter",
+                "stuff": "WoodLog",
+                "position": {"x": 124, "y": 0, "z": 115},
+                "rotation": 0,
+                "stage": "blueprint",
+                "work_left": 0.0,
+                "materials_needed": [
+                    {"def_name": "Steel", "count": 30},
+                    {"def_name": "WoodLog", "count": 75}
+                ]
+            }
+        ],
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T22:00:00.0000000Z"
+    }
+    ```
+  method: GET
 /api/v1/map/buildings:
   desc: Retrieves a comprehensive list of all buildings and structures present on the active map.
   curl: |-
