@@ -371,6 +371,9 @@ desc: |-
     Set who a bed is for and whether it is a medical bed, as the bed's buttons in the game do.
     `owner_type` is `Colonist`, `Prisoner` or `Slave` (Slave needs Ideology); `medical` is true or false.
     Both are optional. The game's own setters are used, so owners that no longer fit are unassigned.
+    Like the bed's button, the owner type works on the whole room: a room is a prison cell only when its beds
+    are all for prisoners, so making one bed of a closed room for prisoners makes all of them so, and taking
+    one back takes the room's other prisoner beds back too. A room that touches the map edge cannot be a cell.
     A bed that cannot be medical, or an animal bed set for prisoners, returns 400.
   curl: |-
     **Example:**

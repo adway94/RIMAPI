@@ -245,7 +245,8 @@ namespace RIMAPI.Services
                     return ApiResult.ValidationFail("owner_type Slave needs the Ideology expansion");
                 if (!bed.def.building.bed_humanlike && type != BedOwnerType.Colonist)
                     return ApiResult.ValidationFail($"{bed.def.defName} is not a bed for people");
-                bed.ForOwnerType = type; // the game's own setter: it unassigns owners that no longer fit
+                if (bed.ForOwnerType != type)
+                    SetOwnerTypeAsTheButtonDoes(bed, type);
             }
 
             if (request.Medical.HasValue)
@@ -255,6 +256,46 @@ namespace RIMAPI.Services
                 bed.Medical = request.Medical.Value;
             }
             return ApiResult.Ok();
+        }
+
+        /// <summary>What Building_Bed.SetBedOwnerTypeByInterface does without the selection, sound and dialog. A room is a
+        /// prison cell only as a whole: making one bed of a room for prisoners makes all of them so, making one bed of a prison
+        /// cell for anybody else takes the room's other prisoner beds back too, and the room is told to work out again whether
+        /// it is a prison cell. The plain setter does none of that, and the game then refuses to take prisoners there.</summary>
+        private static void SetOwnerTypeAsTheButtonDoes(Building_Bed bed, BedOwnerType type)
+        {
+            var beds = new List<Building_Bed>();
+            Room room = bed.GetRoom();
+            if (room == null)
+            {
+                if (type != BedOwnerType.Prisoner) beds.Add(bed);
+            }
+            else
+            {
+                foreach (Building_Bed other in room.ContainedBeds)
+                {
+                    if (other.ForOwnerType == type) continue;
+                    if (other.ForOwnerType == BedOwnerType.Prisoner
+                        || (type == BedOwnerType.Prisoner && Building_Bed.RoomCanBePrisonCell(room))
+                        || other == bed)
+                        beds.Add(other);
+                }
+            }
+            var districts = new List<District>();
+            var rooms = new List<Room>();
+            foreach (Building_Bed b in beds)
+            {
+                District district = b.GetDistrict();
+                Room r = district.Room;
+                b.ForOwnerType = type == BedOwnerType.Prisoner && r.TouchesMapEdge ? BedOwnerType.Colonist : type;
+                if (!r.TouchesMapEdge)
+                {
+                    if (!rooms.Contains(r)) rooms.Add(r);
+                    if (!districts.Contains(district)) districts.Add(district);
+                }
+            }
+            foreach (District d in districts) d.Notify_RoomShapeOrContainedBedsChanged();
+            foreach (Room r in rooms) r.Notify_RoomShapeChanged();
         }
 
         public ApiResult SetForbidden(SetForbiddenRequestDto request)
