@@ -13,6 +13,7 @@
 - **Blueprint Placement:** `POST /api/v1/builder/blueprint` checks each blueprint with `GenConstruct.CanPlaceBlueprintAt`, as the build menu does. Refused ones are skipped and named with the game's reason; 409 / `placement_refused` when all are refused. Before, a bed placed on a wall replaced the wall.
 - **Animal Positions:** `GET /api/v1/map/animals` returned the z coordinate as `y` and no `z`. Positions now have `x`, `y` and `z` like every other endpoint. Clients that read `y` as z must read `z`.
 - **Prison Beds:** `POST /api/v1/things/bed` sets the owner type on the whole room and tells the room, as the bed's button does. Before, a room never became a prison cell and the game refused to take prisoners there.
+- **Designate Types:** `POST /api/v1/order/designate/area` refuses an unknown `type` with 400 and the valid ones. Before, it marked nothing and answered success.
 
 ## v2.0.0 - 2026-12-11
 

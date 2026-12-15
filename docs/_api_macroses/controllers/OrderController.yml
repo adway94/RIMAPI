@@ -14,6 +14,8 @@ desc: The **Order Controller** is for issuing commands to pawns.
     - tame: wild animals the colony could tame, checked by the game's own tame designator
     - slaughter: the colony's animals, checked by the game's own slaughter designator
 
+    An unknown type returns 400 with the valid ones (it used to mark nothing and answer success).
+
     For `tame` and `slaughter`, when no animal in the area could be marked the response is partial:
     its warnings say why the game refused each animal.
   curl: |-

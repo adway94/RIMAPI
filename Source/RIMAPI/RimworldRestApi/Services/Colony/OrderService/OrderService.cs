@@ -26,6 +26,12 @@ public class OrderService : IOrderService
         int count = 0;
         var refused = new List<string>();
         string type = request.Type.ToLower(); // Cache lowercase type
+        string[] known = { "mine", "deconstruct", "harvest", "hunt", "tame", "slaughter", "remove-all" };
+        if (!known.Contains(type))
+        {
+            // An unknown type used to mark nothing and answer success.
+            return ApiResult.ValidationFail($"Unknown type '{request.Type}'. Valid types: {string.Join(", ", known)}");
+        }
 
         foreach (IntVec3 c in rect)
         {
