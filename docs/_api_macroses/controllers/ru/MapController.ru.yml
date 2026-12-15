@@ -787,6 +787,36 @@ GET /api/v1/map/zone/growing:
     }
     ```
   method: GET
+/api/v1/map/threat:
+  desc: |-
+    Очки, которые получил бы набег сейчас, по счёту рассказчика (`StorytellerUtility.DefaultThreatPointsNow`), и
+    богатство карты, от которого они растут, по частям: предметы, постройки, пешки и полы.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request GET \
+    --url 'http://localhost:8765/api/v1/map/threat?map_id=0'
+    ```
+  request: ''
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "data": {
+            "threat_points": 412.5,
+            "wealth_total": 12171.8,
+            "wealth_items": 6420.0,
+            "wealth_buildings": 3900.2,
+            "wealth_pawns": 1851.6,
+            "wealth_floors": 120.0
+        },
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-15T23:00:00.0000000Z"
+    }
+    ```
+  method: GET
 /api/v1/map/climate:
   desc: |-
     Сегодняшняя дата на карте (квадрум, день, год, час, сезон) и температура снаружи, а также год по двенадцатым

@@ -7,6 +7,7 @@
 - **Letters:** `GET /api/v1/letters` lists the letters on screen and `POST /api/v1/letters/dismiss` dismisses them by id or age, as a right click does. Letters waiting for a choice are kept. Letters about a quest say its id and state, so the ones whose quest ended can be cleared.
 - **Tame and Slaughter Orders:** `POST /api/v1/order/designate/area` accepts `tame` and `slaughter`, checked by the game's own designators. When no animal could be marked the result is partial, with the game's reason for each.
 - **Who a Pawn Is:** pawn lists (`map/pawns`, colonists) say each pawn's `faction`, `is_colonist`, `is_animal`, `is_hostile` and `is_downed`, and for prisoners of the colony their `resistance`, `will`, `recruitable` and `interaction_mode`.
+- **Threat:** `GET /api/v1/map/threat` gives the points a raid would have now, as the storyteller counts them, and the map's wealth in its parts.
 - **Climate:** `GET /api/v1/map/climate` gives today's date and outdoor temperature, and the year in twelfths with their average temperature and whether crops grow, as the game's growing period counts it.
 - **Planned builds:** `GET /api/v1/map/blueprints` lists the colony's blueprints and frames: what each builds, its material, stage, work left and the materials still to bring, as the game counts them.
 - **Rescue:** `POST /api/v1/pawn/rescue` carries one of ours who is down to a bed, as the player's rescue order does: the same checks, and the game chooses the bed. 409 / `no_bed` or `no_medical_care` with the game's reason.

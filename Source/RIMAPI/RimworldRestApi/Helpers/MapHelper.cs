@@ -230,6 +230,25 @@ namespace RIMAPI.Helpers
             }
         }
 
+        public static ThreatDto GetMapThreat(int mapId)
+        {
+            Map map = GetMapByID(mapId);
+            if (map == null)
+            {
+                return null;
+            }
+            var wealth = map.wealthWatcher;
+            return new ThreatDto
+            {
+                ThreatPoints = StorytellerUtility.DefaultThreatPointsNow(map),
+                WealthTotal = wealth.WealthTotal,
+                WealthItems = wealth.WealthItems,
+                WealthBuildings = wealth.WealthBuildings,
+                WealthPawns = wealth.WealthPawns,
+                WealthFloors = wealth.WealthFloorsOnly,
+            };
+        }
+
         public static ClimateDto GetMapClimate(int mapId)
         {
             Map map = GetMapByID(mapId);
