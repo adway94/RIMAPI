@@ -294,7 +294,10 @@ desc: |-
     ```
   method: GET
 /api/v1/colonists/detailed:
-  desc: Retrieves a detailed list of all colonists in the player's faction, including their skills, traits, health, mood, mood thought factors, and current activities.
+  desc: |-
+    Retrieves a detailed list of all colonists in the player's faction, including their skills, traits, health, mood, mood thought factors, and current activities.
+
+    `colonist_work_info.work_priorities` lists every work type: `priority` 0 is off, and `is_totally_disabled` marks work the colonist can never do. Before, only the work that was on was listed.
   curl: |-
     **Example:**
     ```bash
@@ -378,7 +381,10 @@ desc: |-
     ```
   method: GET
 /api/v1/colonist/detailed:
-  desc: Retrieves detailed info about a single colonist in the player's faction by ID, including mood thought factors.
+  desc: |-
+    Retrieves detailed info about a single colonist in the player's faction by ID, including mood thought factors.
+
+    `colonist_work_info.work_priorities` lists every work type: `priority` 0 is off, and `is_totally_disabled` marks work the colonist can never do. Before, only the work that was on was listed.
   curl: |-
     **Example:**
     ```bash

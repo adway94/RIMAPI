@@ -405,21 +405,18 @@ namespace RIMAPI.Helpers
                     if (workType == null)
                         continue;
 
-                    var priority = pawn.workSettings.GetPriority(workType);
-                    if (priority > 0)
-                    {
-                        priorities.Add(
-                            new WorkPriorityDto
-                            {
-                                WorkType = workType.defName,
-                                Priority = priority,
-                                IsTotallyDisabled = pawn.WorkTypeIsDisabled(workType),
-                            }
-                        );
-                    }
+                    // Every work type, off ones (0) included: a missing one used to read as something the pawn can't do.
+                    priorities.Add(
+                        new WorkPriorityDto
+                        {
+                            WorkType = workType.defName,
+                            Priority = pawn.workSettings.GetPriority(workType),
+                            IsTotallyDisabled = pawn.WorkTypeIsDisabled(workType),
+                        }
+                    );
                 }
 
-                return priorities.OrderBy(p => p.Priority).ToList();
+                return priorities.OrderBy(p => p.Priority == 0 ? int.MaxValue : p.Priority).ToList();
             }
             catch (Exception ex)
             {
