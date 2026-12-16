@@ -11,7 +11,7 @@ desc: |-
   *   Query map size and boundaries.
   *   Modify terrain (set floors, clear debris).
 /api/v1/map/things:
-  desc: Returns a comprehensive list of all objects (things) present on the current map.
+  desc: Returns a comprehensive list of all objects (things) present on the current map. Each says whether a roof is over it, the hit points it loses a day where it lies (`deterioration_per_day`, as the game counts rain, no roof and outdoors) and, for what rots, the days until it starts to rot at the temperature where it lies (`rot_days_left`).
   curl: |-
     **Example:**
     ```bash
@@ -42,7 +42,9 @@ desc: |-
                 "is_forbidden": false,
                 "quality": -1,
                 "hit_points": 300,
-                "max_hit_points": 300
+                "max_hit_points": 300,
+                "roofed": true,
+                "deterioration_per_day": 0.0
             },
             {
                 "thing_id": 4895,

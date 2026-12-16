@@ -22,6 +22,12 @@ namespace RIMAPI.Models
         public int HitPoints { get; set; }
         public int MaxHitPoints { get; set; }
         public string Description { get; set; }
+        /// <summary>Whether a roof is over it. Null when it is not on a map.</summary>
+        public bool? Roofed { get; set; }
+        /// <summary>Hit points it loses a day where it lies, as the game counts it (rain, no roof, outdoors).</summary>
+        public float DeteriorationPerDay { get; set; }
+        /// <summary>Days until it starts to rot at the temperature where it lies; 0 when rotting. Null when it does not rot.</summary>
+        public float? RotDaysLeft { get; set; }
 
         public static ThingDto ToDto(Thing thing)
         {
@@ -49,6 +55,8 @@ namespace RIMAPI.Models
                 Description = thing.DescriptionDetailed
             };
 
+            AddCondition(dto, thing);
+
             // Safely get Quality
             var qualityComp = thing.TryGetComp<CompQuality>();
             if (qualityComp != null)
@@ -57,6 +65,21 @@ namespace RIMAPI.Models
             }
 
             return dto;
+        }
+
+        /// <summary>The roof over it, its wear and its rot where it lies, as the game counts them.</summary>
+        public static void AddCondition(ThingDto dto, Thing thing)
+        {
+            if (thing.Spawned)
+            {
+                dto.Roofed = thing.Position.Roofed(thing.Map);
+            }
+            dto.DeteriorationPerDay = SteadyEnvironmentEffects.FinalDeteriorationRate(thing);
+            var rot = thing.TryGetComp<CompRottable>();
+            if (rot != null && rot.Active)
+            {
+                dto.RotDaysLeft = rot.Stage == RotStage.Fresh ? rot.TicksUntilRotAtCurrentTemp / (float)GenDate.TicksPerDay : 0f;
+            }
         }
     }
 

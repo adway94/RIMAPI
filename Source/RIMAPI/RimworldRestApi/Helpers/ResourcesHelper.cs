@@ -386,6 +386,7 @@ namespace RIMAPI.Helpers
                 dto.HitPoints = thing.HitPoints;
                 dto.MaxHitPoints = thing.MaxHitPoints;
             }
+            ThingDto.AddCondition(dto, thing);
 
             return dto;
         }
