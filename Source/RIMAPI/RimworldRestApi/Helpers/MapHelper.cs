@@ -257,6 +257,46 @@ namespace RIMAPI.Helpers
             return cancelled;
         }
 
+        /// <summary>
+        /// Marks a building to be moved, as the game's Reinstall tool does: a colonist takes it down and builds it
+        /// again at the new place, with its quality and hit points. Returns why not, or null.
+        /// </summary>
+        public static string Reinstall(ReinstallRequestDto request)
+        {
+            Map map = GetMapByID(request.MapId);
+            if (map == null)
+            {
+                return $"Map not found: {request.MapId}";
+            }
+            if (!(map.listerThings.AllThings.FirstOrDefault(t => t.thingIDNumber == request.BuildingId) is Building building))
+            {
+                return $"No building with id {request.BuildingId}";
+            }
+            if (building.Faction != Faction.OfPlayer || !building.def.Minifiable)
+            {
+                return $"{building.LabelCap} cannot be reinstalled";
+            }
+            IntVec3 cell = new IntVec3(request.Position.X, 0, request.Position.Z);
+            Rot4 rot = building.def.rotatable ? new Rot4(request.Rotation) : Rot4.North;
+            if (!cell.InBounds(map))
+            {
+                return "The cell is outside the map";
+            }
+            if (cell.GetThingList(map).Any(x => x.Position == cell && x.Rotation == rot && x.def == building.def))
+            {
+                return "IdenticalThingExists".Translate();
+            }
+            AcceptanceReport fits = GenConstruct.CanPlaceBlueprintAt(building.def, cell, rot, map, false, building, building);
+            if (!fits.Accepted)
+            {
+                return fits.Reason;
+            }
+            InstallBlueprintUtility.CancelBlueprintsFor(building);
+            GenSpawn.WipeExistingThings(cell, rot, building.def.installBlueprintDef, map, DestroyMode.Deconstruct);
+            GenConstruct.PlaceBlueprintForReinstall(building, cell, map, rot, Faction.OfPlayer);
+            return null;
+        }
+
         /// <summary>Takes a zone away as the game's delete-zone tool does; what lies there stays.</summary>
         public static string RemoveZone(int mapId, int zoneId)
         {

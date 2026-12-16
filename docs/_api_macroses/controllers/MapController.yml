@@ -514,6 +514,45 @@ desc: |-
     }
     ```
   method: GET
+/api/v1/map/building/reinstall:
+  desc: |-
+    Move a building as the game's Reinstall tool does: a colonist takes it down and builds it again at the new place,
+    keeping its quality and hit points. Only buildings the game lets you reinstall; the place is checked as the game's
+    build tool checks it, and the reason is given when it does not fit (400).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/map/building/reinstall' \
+    --header 'content-type: application/json' \
+    --data '{
+        "map_id": 0,
+        "building_id": 4521,
+        "position": { "x": 120, "y": 0, "z": 98 },
+        "rotation": 0
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "map_id": 0,
+        "building_id": 4521,
+        "position": { "x": 120, "y": 0, "z": 98 },
+        "rotation": 0
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-16T02:10:00.0000000Z"
+    }
+    ```
+  method: POST
 /api/v1/map/zone/remove:
   desc: |-
     Take any zone away by id (growing, stockpile and the rest), as the game's delete-zone tool does: what grows or lies

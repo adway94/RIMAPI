@@ -122,6 +122,14 @@ namespace RIMAPI.Models
         public int? RoofedCells { get; set; }
     }
 
+    public class ReinstallRequestDto
+    {
+        public int MapId { get; set; }
+        public int BuildingId { get; set; }
+        public PositionDto Position { get; set; }
+        public int Rotation { get; set; }
+    }
+
     public class RemoveZoneRequestDto
     {
         public int MapId { get; set; }

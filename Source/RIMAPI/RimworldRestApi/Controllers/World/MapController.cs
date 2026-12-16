@@ -296,6 +296,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/map/building/reinstall")]
+        [EndpointMetadata("Move a building as the game's Reinstall tool does: a colonist takes it down and builds it at the new place")]
+        public async Task Reinstall(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<ReinstallRequestDto>();
+            var result = _mapService.Reinstall(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Post("/api/v1/map/zone/remove")]
         [EndpointMetadata("Take any zone away by id (growing, stockpile...), as the game's delete-zone tool does")]
         public async Task RemoveZone(RimApiContext context)

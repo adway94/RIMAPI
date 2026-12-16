@@ -23,6 +23,7 @@ namespace RIMAPI.Services
         ApiResult<ClimateDto> GetMapClimate(int mapId);
         ApiResult<ThreatDto> GetMapThreat(int mapId);
         ApiResult RemoveZone(RemoveZoneRequestDto request);
+        ApiResult Reinstall(ReinstallRequestDto request);
         ApiResult<CancelBlueprintsResultDto> CancelBlueprints(CancelBlueprintsRequestDto request);
         ApiResult<MapTerrainDto> GetMapTerrain(int mapId);
         ApiResult<List<ThingDto>> GetMapThingsInRadius(int mapId, int x, int z, int radius);

@@ -80,6 +80,16 @@ namespace RIMAPI.Services
             return warnings.Count > 0 ? ApiResult<CancelBlueprintsResultDto>.Partial(data, warnings) : ApiResult<CancelBlueprintsResultDto>.Ok(data);
         }
 
+        public ApiResult Reinstall(ReinstallRequestDto request)
+        {
+            if (request == null || request.Position == null)
+            {
+                return ApiResult.ValidationFail("building_id and position are required");
+            }
+            var problem = MapHelper.Reinstall(request);
+            return problem == null ? ApiResult.Ok() : ApiResult.ValidationFail(problem);
+        }
+
         public ApiResult RemoveZone(RemoveZoneRequestDto request)
         {
             if (request == null)

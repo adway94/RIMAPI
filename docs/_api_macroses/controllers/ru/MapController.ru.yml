@@ -506,6 +506,45 @@ desc: |-
     }
     ```
   method: GET
+/api/v1/map/building/reinstall:
+  desc: |-
+    Переносит постройку, как инструмент переустановки в игре: колонист разбирает её и собирает на новом месте,
+    сохраняя качество и прочность. Только постройки, которые игра позволяет переустанавливать; место проверяется так
+    же, как в игре, и если не подходит, возвращается причина (400).
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/map/building/reinstall' \
+    --header 'content-type: application/json' \
+    --data '{
+        "map_id": 0,
+        "building_id": 4521,
+        "position": { "x": 120, "y": 0, "z": 98 },
+        "rotation": 0
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "map_id": 0,
+        "building_id": 4521,
+        "position": { "x": 120, "y": 0, "z": 98 },
+        "rotation": 0
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-16T02:10:00.0000000Z"
+    }
+    ```
+  method: POST
 /api/v1/map/zone/remove:
   desc: |-
     Удаляет любую зону по id (поле, склад и другие), как инструмент удаления зоны в игре: то, что там растёт или
