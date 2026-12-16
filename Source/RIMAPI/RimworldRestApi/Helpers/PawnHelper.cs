@@ -179,7 +179,7 @@ namespace RIMAPI.Helpers
                     WorkInfo = new WorkInfoDto
                     {
                         Skills =
-                            pawn.skills.skills?.Where(skill => skill != null && skill.def != null)
+                            pawn.skills?.skills?.Where(skill => skill != null && skill.def != null)
                                 .Select(skill => new SkillDto
                                 {
                                     Name = skill.def.defName,
@@ -206,7 +206,7 @@ namespace RIMAPI.Helpers
                     PoliciesInfo = new PoliciesInfoDto
                     {
                         FoodPolicyId = pawn.foodRestriction?.CurrentFoodPolicy?.id ?? 0,
-                        HostilityResponse = (int)pawn.playerSettings.hostilityResponse,
+                        HostilityResponse = pawn.playerSettings != null ? (int)pawn.playerSettings.hostilityResponse : 0,
                     },
                     MedicalInfo = new MedicalInfoDto
                     {
