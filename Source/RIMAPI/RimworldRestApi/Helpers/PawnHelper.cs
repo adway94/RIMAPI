@@ -53,6 +53,7 @@ namespace RIMAPI.Helpers
                 IsAnimal = pawn.RaceProps?.Animal ?? false,
                 IsHostile = Faction.OfPlayer != null && pawn.HostileTo(Faction.OfPlayer),
                 IsDowned = pawn.Downed,
+                IsDrafted = pawn.Drafted,
                 Prisoner = pawn.IsPrisonerOfColony && pawn.guest != null
                     ? new PawnPrisonerDto
                     {

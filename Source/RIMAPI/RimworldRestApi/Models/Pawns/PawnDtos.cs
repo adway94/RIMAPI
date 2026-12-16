@@ -18,6 +18,8 @@ namespace RIMAPI.Models
         public bool IsHostile { get; set; }
         /// <summary>On the ground: incapacitated or crawling.</summary>
         public bool IsDowned { get; set; }
+        /// <summary>Drafted by the player: such a colonist does not work, eat nor sleep until let go.</summary>
+        public bool IsDrafted { get; set; }
         /// <summary>Only for prisoners of the colony.</summary>
         public PawnPrisonerDto Prisoner { get; set; }
         /// <summary>Only for people down who are not ours: what capturing them would mean.</summary>

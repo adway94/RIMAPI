@@ -161,6 +161,7 @@ desc: |-
                 "is_animal": false,
                 "is_hostile": false,
                 "is_downed": false,
+                "is_drafted": false,
                 "prisoner": {
                     "resistance": 12.4,
                     "will": 1.0,
