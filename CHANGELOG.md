@@ -20,6 +20,7 @@
 - **Prison Beds:** `POST /api/v1/things/bed` sets the owner type on the whole room and tells the room, as the bed's button does. Before, a room never became a prison cell and the game refused to take prisoners there.
 - **Designate Types:** `POST /api/v1/order/designate/area` refuses an unknown `type` with 400 and the valid ones. Before, it marked nothing and answered success.
 - **Tending:** `POST /api/v1/pawn/medical/tend` brings medicine as the game's own tending does (the best the patient's care setting allows). Before, the doctor tended without any.
+- **Pawn Details for Others:** `GET /api/v1/pawns/details` answered success with no data for anyone outside the colony (a raider, a guest, a prisoner to be): their missing player settings threw while building the answer. It now gives their skills, traits and health too.
 
 ### Changed
 - **Work Priorities:** colonist details list every work type, with `priority` 0 for work that is off and `is_totally_disabled` for work the colonist can never do. Before, only work that was on was listed, so off and unable looked the same.
