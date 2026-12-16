@@ -296,6 +296,15 @@ namespace RIMAPI.Controllers
             await context.SendJsonResponse(result);
         }
 
+        [Post("/api/v1/map/zone/remove")]
+        [EndpointMetadata("Take any zone away by id (growing, stockpile...), as the game's delete-zone tool does")]
+        public async Task RemoveZone(RimApiContext context)
+        {
+            var body = await context.Request.ReadBodyAsync<RemoveZoneRequestDto>();
+            var result = _mapService.RemoveZone(body);
+            await context.SendJsonResponse(result);
+        }
+
         [Post("/api/v1/map/zone/stockpile")]
         [EndpointMetadata("Create a new stockpile zone on the map")]
         public async Task CreateStockpile(RimApiContext context)

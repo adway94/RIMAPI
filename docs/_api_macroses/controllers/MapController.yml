@@ -514,11 +514,46 @@ desc: |-
     }
     ```
   method: GET
+/api/v1/map/zone/remove:
+  desc: |-
+    Take any zone away by id (growing, stockpile and the rest), as the game's delete-zone tool does: what grows or lies
+    there stays. 404 when there is no such zone.
+  curl: |-
+    **Example:**
+    ```bash
+    curl --request POST \
+    --url 'http://localhost:8765/api/v1/map/zone/remove' \
+    --header 'content-type: application/json' \
+    --data '{
+        "map_id": 0,
+        "zone_id": 7
+    }'
+    ```
+  request: |-
+    **Request:**
+    ```json
+    {
+        "map_id": 0,
+        "zone_id": 7
+    }
+    ```
+  response: |-
+    **Response:**
+    ```json
+    {
+        "success": true,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2026-12-16T01:30:00.0000000Z"
+    }
+    ```
+  method: POST
 /api/v1/map/zones:
   desc: |-
     Retrieves a list of all defined zones and areas on the active map.
     Zones are player-designated and areas are specific purposes layouts,
-    such as roof build, clear pollution, etc.
+    such as roof build, clear pollution, etc. Each zone also gives `min` and `max`, the corners of the rectangle that
+    holds its cells, and `roofed_cells`, how many of them have a roof over them.
   curl: |-
     **Example:**
     ```bash

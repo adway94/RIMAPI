@@ -80,6 +80,16 @@ namespace RIMAPI.Services
             return warnings.Count > 0 ? ApiResult<CancelBlueprintsResultDto>.Partial(data, warnings) : ApiResult<CancelBlueprintsResultDto>.Ok(data);
         }
 
+        public ApiResult RemoveZone(RemoveZoneRequestDto request)
+        {
+            if (request == null)
+            {
+                return ApiResult.ValidationFail("zone_id is required");
+            }
+            var problem = MapHelper.RemoveZone(request.MapId, request.ZoneId);
+            return problem == null ? ApiResult.Ok() : ApiResult.NotFound(problem);
+        }
+
         public ApiResult<ThreatDto> GetMapThreat(int mapId)
         {
             var result = MapHelper.GetMapThreat(mapId);

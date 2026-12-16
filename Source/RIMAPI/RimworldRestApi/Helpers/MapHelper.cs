@@ -257,6 +257,23 @@ namespace RIMAPI.Helpers
             return cancelled;
         }
 
+        /// <summary>Takes a zone away as the game's delete-zone tool does; what lies there stays.</summary>
+        public static string RemoveZone(int mapId, int zoneId)
+        {
+            Map map = GetMapByID(mapId);
+            if (map == null)
+            {
+                return $"Map not found: {mapId}";
+            }
+            Zone zone = map.zoneManager.AllZones.FirstOrDefault(z => z.ID == zoneId);
+            if (zone == null)
+            {
+                return $"No zone with id {zoneId}";
+            }
+            zone.Delete();
+            return null;
+        }
+
         public static ThreatDto GetMapThreat(int mapId)
         {
             Map map = GetMapByID(mapId);
@@ -414,6 +431,9 @@ namespace RIMAPI.Helpers
                             Label = zone.label,
                             BaseLabel = zone.BaseLabel,
                             Type = zone.GetType().Name,
+                            Min = zone.CellCount > 0 ? new PositionDto { X = zone.Cells.Min(c => c.x), Y = 0, Z = zone.Cells.Min(c => c.z) } : null,
+                            Max = zone.CellCount > 0 ? new PositionDto { X = zone.Cells.Max(c => c.x), Y = 0, Z = zone.Cells.Max(c => c.z) } : null,
+                            RoofedCells = zone.Cells.Count(c => c.Roofed(map)),
                         }
                     );
                 }

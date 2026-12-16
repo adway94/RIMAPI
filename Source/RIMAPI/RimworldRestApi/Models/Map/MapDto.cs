@@ -115,6 +115,17 @@ namespace RIMAPI.Models
         public string Label { get; set; }
         public string BaseLabel { get; set; }
         public string Type { get; set; }
+        /// <summary>The corners of the rectangle that holds the zone's cells, for zones (not areas).</summary>
+        public PositionDto Min { get; set; }
+        public PositionDto Max { get; set; }
+        /// <summary>How many of its cells have a roof over them, for zones (not areas).</summary>
+        public int? RoofedCells { get; set; }
+    }
+
+    public class RemoveZoneRequestDto
+    {
+        public int MapId { get; set; }
+        public int ZoneId { get; set; }
     }
 
     public class RoomDto
