@@ -112,6 +112,9 @@ desc: |-
     Каждая пешка также сообщает, чья она и в каком состоянии: `faction` (defName фракции, null для диких
     животных и дикарей), `is_colonist`, `is_animal`, `is_hostile` (враждебна фракции игрока), `is_downed`
     и, только для заключённых колонии, `prisoner` с `resistance`, `will`, `recruitable` и `interaction_mode`.
+    Упавшие люди не из колонии имеют `fallen`: `bleed_out_hours` (часы до смерти от потери крови, как во вкладке
+    здоровья; null, если не истекают кровью) и `resistance_min`/`resistance_max` — диапазон, из которого будет
+    выбрано сопротивление при захвате.
     У пешек, которых сейчас нет на карте (в падающей капсуле, саркофаге или караване), позиция -1000.
   curl: |-
     ```bash
@@ -162,7 +165,8 @@ desc: |-
                     "will": 1.0,
                     "recruitable": true,
                     "interaction_mode": "AttemptRecruit"
-                }
+                },
+                "fallen": null
             }
         ],
         "errors": [],

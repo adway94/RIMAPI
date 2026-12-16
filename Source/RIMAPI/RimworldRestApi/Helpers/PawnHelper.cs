@@ -62,7 +62,27 @@ namespace RIMAPI.Helpers
                         InteractionMode = pawn.guest.ExclusiveInteractionMode?.defName,
                     }
                     : null,
+                Fallen = pawn.Downed && !pawn.IsColonist && !pawn.IsPrisonerOfColony && (pawn.RaceProps?.Humanlike ?? false)
+                    ? FallenToDto(pawn)
+                    : null,
             };
+        }
+
+        private static PawnFallenDto FallenToDto(Pawn pawn)
+        {
+            var dto = new PawnFallenDto();
+            int ticks = HealthUtility.TicksUntilDeathDueToBloodLoss(pawn);
+            if (ticks < int.MaxValue && pawn.health.hediffSet.BleedRateTotal > 0f)
+            {
+                dto.BleedOutHours = ticks / (float)GenDate.TicksPerHour;
+            }
+            var range = pawn.kindDef?.initialResistanceRange;
+            if (range.HasValue)
+            {
+                dto.ResistanceMin = range.Value.min + (pawn.royalty?.MostSeniorTitle?.def.recruitmentResistanceOffset ?? 0f);
+                dto.ResistanceMax = range.Value.max + (pawn.royalty?.MostSeniorTitle?.def.recruitmentResistanceOffset ?? 0f);
+            }
+            return dto;
         }
 
         public static bool AssignJob(Pawn pawn, JobDef jobDef, LocalTargetInfo target, bool requestQueueing = false)

@@ -20,6 +20,17 @@ namespace RIMAPI.Models
         public bool IsDowned { get; set; }
         /// <summary>Only for prisoners of the colony.</summary>
         public PawnPrisonerDto Prisoner { get; set; }
+        /// <summary>Only for people down who are not ours: what capturing them would mean.</summary>
+        public PawnFallenDto Fallen { get; set; }
+    }
+
+    public class PawnFallenDto
+    {
+        /// <summary>Hours until they die of blood loss, as the health tab says; null when not bleeding to death.</summary>
+        public float? BleedOutHours { get; set; }
+        /// <summary>The resistance they would get as prisoners is drawn in this range when captured (their kind's).</summary>
+        public float? ResistanceMin { get; set; }
+        public float? ResistanceMax { get; set; }
     }
 
     public class PawnPrisonerDto

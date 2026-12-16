@@ -113,7 +113,9 @@ desc: |-
     Each pawn also says whose it is and what state it is in: `faction` (a faction def name, null for wild
     animals and wild people), `is_colonist`, `is_animal`, `is_hostile` (to the player's faction), `is_downed`,
     and, for prisoners of the colony only, `prisoner` with `resistance`, `will`, `recruitable` and
-    `interaction_mode`. Pawns that are not on the map right now (in a falling pod, a casket or a caravan)
+    `interaction_mode`. People down who are not ours have `fallen`: `bleed_out_hours` (until they die of blood
+    loss, as the health tab says; null when not bleeding to death) and `resistance_min`/`resistance_max`, the
+    range their resistance is drawn from if they are captured. Pawns that are not on the map right now (in a falling pod, a casket or a caravan)
     have the position -1000.
   curl: |-
     ```bash
@@ -164,7 +166,8 @@ desc: |-
                     "will": 1.0,
                     "recruitable": true,
                     "interaction_mode": "AttemptRecruit"
-                }
+                },
+                "fallen": null
             }
         ],
         "errors": [],
